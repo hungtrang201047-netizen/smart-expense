@@ -123,6 +123,7 @@ details.guide li{margin-bottom:7px}
 /* ====== Smart Expense – bản một tệp, chạy offline, dữ liệu lưu trong trình duyệt của thiết bị ====== */
 var KEY='seShare.v1', KEY_PREV='seShare.v1.prev', KEY_PRE='seShare.truocDongBo', KEY_ON='seShare.driveOn';
 var PALETTE=['#2563eb','#16a34a','#f59e0b','#dc2626','#7c3aed','#0891b2','#db2777','#65a30d','#ea580c','#475569'];
+function nextColor(){var used={};db.categories.forEach(function(c){used[String(c.color).toLowerCase()]=1});for(var i=0;i<PALETTE.length;i++){if(!used[PALETTE[i]])return PALETTE[i]}return PALETTE[db.categories.length%PALETTE.length]}
 var SUGGEST_CHI=['Ăn uống','Đi lại','Nhà ở','Điện nước','Học tập','Giải trí','Sức khoẻ','Khác'];
 var SUGGEST_THU=['Lương','Thu khác'];
 var MAX_AMT=1e12;
@@ -285,7 +286,7 @@ function donut(items){
     var s='<circle r="15.9155" cx="21" cy="21" fill="none" stroke="'+i.color+'" stroke-width="6" stroke-dasharray="'+p+' '+(100-p)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 21 21)"><title>'+esc(i.name)+': '+money(i.value)+'</title></circle>';
     off+=p;return s;
   }).join('');
-  var leg=items.map(function(i){return '<div><span class="dot" style="background:'+i.color+'"></span><span class="n">'+esc(i.name)+'</span><b>'+fmt(i.value)+'</b><span class="note" style="width:46px;text-align:right">'+(Math.floor(i.value*1000/tot)/10).toString().replace('.',',')+'%</span></div>'}).join('');
+  var leg=items.map(function(i){return '<div><span class="dot" style="background:'+i.color+'"></span><span class="n">'+esc(i.name)+'</span><b>'+fmt(i.value)+'</b><span class="note" style="width:46px;text-align:right">'+(Math.round(i.value*1000/tot)/10).toString().replace('.',',')+'%</span></div>'}).join('');
   return '<div class="donutwrap"><svg viewBox="0 0 42 42" role="img" aria-label="Biểu đồ chi tiêu theo danh mục">'+segs+'</svg><div class="legend" style="flex:1;min-width:180px">'+leg+'</div></div>';
 }
 function catItems(m){
@@ -300,7 +301,7 @@ function pageTong(){
   var m=ui.month,t=totals(m),b=budgetOf(m),s=status(t.chi,b.total);
   var left=b.total==null?null:b.total-t.chi,h='';
   var days=null;
-  if(db.transactions.length&&(db.settings.lastBackup==null||(Date.now()-Date.parse(db.settings.lastBackup))>14*864e5)){
+  if(!wasOn()&&db.transactions.length&&(db.settings.lastBackup==null||(Date.now()-Date.parse(db.settings.lastBackup))>14*864e5)){
     days=db.settings.lastBackup?Math.floor((Date.now()-Date.parse(db.settings.lastBackup))/864e5):null;
     h+='<div class="banner" data-act="nav" data-page="cai-dat" style="cursor:pointer">💾 '+(days==null?'Chưa sao lưu lần nào':'Đã '+days+' ngày chưa sao lưu')+' – bấm để sao lưu dữ liệu.</div>';
   }
@@ -486,7 +487,7 @@ function submitTx(){
     if(!nm){toast('Hãy nhập tên danh mục mới.');return}
     var ex=db.categories.filter(function(c){return c.kind===m.draft.type&&c.name.toLowerCase()===nm.toLowerCase()})[0];
     if(ex){cid=ex.id;ex.archived=false;ex.updatedAt=Date.now()}
-    else{cid=uid();db.categories.push({id:cid,name:nm.slice(0,60),kind:m.draft.type,color:PALETTE[db.categories.length%PALETTE.length],archived:false,updatedAt:Date.now()})}
+    else{cid=uid();db.categories.push({id:cid,name:nm.slice(0,60),kind:m.draft.type,color:nextColor(),archived:false,updatedAt:Date.now()})}
   }
   if(!cid&&m.draft.type==='chi'){toast('Hãy chọn danh mục cho khoản chi.');return}
   if(cid&&!catById(cid))cid=null;
@@ -768,7 +769,7 @@ async function decryptDb(text,pass){
 }
 
 /* ---------- đồng bộ Google Drive (vùng riêng appDataFolder, chỉ quyền drive.appdata) ---------- */
-var APP_VER='07/12/2026 · bản chia sẻ 1';
+var APP_VER='07/12/2026 · bản chia sẻ 1.1';
 var CLIENT_ID='402413474301-f1oqu21k2qiqib4htk5aoect6i08r80r.apps.googleusercontent.com';
 var SCOPE='https://www.googleapis.com/auth/drive.appdata';
 var DRIVE_FILE='smart-expense.json';
@@ -944,8 +945,8 @@ document.addEventListener('click',function(e){
     case 'del-tx':
       if(ui.modal&&ui.modal.id&&confirm('Xoá giao dịch này?')){db.deleted.tx[ui.modal.id]=Date.now();db.transactions=db.transactions.filter(function(t){return t.id!==ui.modal.id});save();closeModal();render();toast('Đã xoá')}break;
     case 'suggest-cats':
-      SUGGEST_CHI.forEach(function(n){db.categories.push({id:uid(),name:n,kind:'chi',color:PALETTE[db.categories.length%PALETTE.length],archived:false,updatedAt:Date.now()})});
-      SUGGEST_THU.forEach(function(n){db.categories.push({id:uid(),name:n,kind:'thu',color:PALETTE[db.categories.length%PALETTE.length],archived:false,updatedAt:Date.now()})});
+      SUGGEST_CHI.forEach(function(n){db.categories.push({id:uid(),name:n,kind:'chi',color:nextColor(),archived:false,updatedAt:Date.now()})});
+      SUGGEST_THU.forEach(function(n){db.categories.push({id:uid(),name:n,kind:'thu',color:nextColor(),archived:false,updatedAt:Date.now()})});
       save();render();break;
     case 'edit-cat':ui.modal={kind:'cat',id:id};renderModal();break;
     case 'toggle-cat':var c1=catById(id);if(c1){c1.archived=!c1.archived;c1.updatedAt=Date.now();save();render()}break;
