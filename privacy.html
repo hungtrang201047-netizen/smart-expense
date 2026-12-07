@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chính sách quyền riêng tư – Smart Expense</title>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.65;color:#0f172a;background:#f4f6fb;margin:0;padding:16px}
+main{max-width:760px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:22px 24px}
+h1{font-size:24px;margin-top:0}h2{font-size:18px;margin-top:26px}
+a{color:#2563eb}code{background:#eef2ff;padding:1px 5px;border-radius:4px}
+.muted{color:#64748b;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<p><a href="gioi-thieu.html">← Giới thiệu</a> · <a href="index.html">Mở ứng dụng</a></p>
+<h1>Chính sách quyền riêng tư</h1>
+<p class="muted">Ứng dụng: Smart Expense (quản lý chi tiêu cá nhân) · Cập nhật lần cuối: 07/12/2026</p>
+
+<h2>1. Tóm tắt</h2>
+<p>Smart Expense không có máy chủ riêng, không thu thập dữ liệu của bạn và không chia sẻ dữ liệu cho bất kỳ bên nào. Dữ liệu chi tiêu của bạn chỉ nằm trên thiết bị của bạn và (nếu bạn bật đồng bộ) trong Google Drive của chính bạn.</p>
+
+<h2>2. Dữ liệu ứng dụng xử lý</h2>
+<p>Các khoản thu chi, danh mục, ngân sách và cài đặt mà bạn tự nhập. Dữ liệu này được lưu trong bộ nhớ của trình duyệt trên thiết bị của bạn (localStorage). Người phát triển ứng dụng không nhìn thấy dữ liệu này.</p>
+
+<h2>3. Đồng bộ với Google Drive</h2>
+<p>Nếu bạn bấm “Đăng nhập Google và đồng bộ”, ứng dụng dùng dịch vụ đăng nhập của Google (Google Identity Services) và chỉ xin <b>một quyền duy nhất</b>: <code>https://www.googleapis.com/auth/drive.appdata</code>.</p>
+<ul>
+<li>Quyền này chỉ cho phép ứng dụng đọc và ghi <b>vùng dữ liệu riêng của chính ứng dụng</b> trong Drive của bạn (thư mục ẩn <code>appDataFolder</code>). Ứng dụng <b>không</b> xem, liệt kê hay sửa bất kỳ tệp nào khác của bạn.</li>
+<li>Ứng dụng tạo một tệp duy nhất tên <code>smart-expense.json</code> trong vùng đó, chứa dữ liệu chi tiêu của bạn ở dạng JSON thường (không mã hoá). Chỉ tài khoản Google của bạn truy cập được tệp này.</li>
+<li>Mã truy cập (token) do Google cấp chỉ được giữ trong bộ nhớ tạm của trang đang mở; ứng dụng không lưu token vào localStorage, sessionStorage hay cookie. Đóng hoặc tải lại trang là token mất, và bạn cần chạm để đăng nhập lại.</li>
+<li>Ứng dụng không đọc email, tên, ảnh hay danh bạ của bạn.</li>
+</ul>
+
+<h2>4. Không thu thập, không chia sẻ</h2>
+<p>Ứng dụng không dùng công cụ phân tích, quảng cáo hay theo dõi; không gửi dữ liệu của bạn tới máy chủ của người phát triển hay bên thứ ba nào. Dữ liệu chỉ đi giữa thiết bị của bạn và Google Drive của bạn. Việc ứng dụng sử dụng và chuyển giao thông tin nhận được từ các API của Google tuân thủ <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Chính sách dữ liệu người dùng của Google API Services</a>, kể cả các yêu cầu về Sử dụng giới hạn (Limited Use).</p>
+<p>Lưu ý: trang được lưu trữ trên GitHub Pages và nạp thư viện đăng nhập từ Google, nên GitHub và Google có thể ghi nhận lượt truy cập kỹ thuật (như địa chỉ IP) theo chính sách riêng của họ. Ứng dụng không thêm bất kỳ thông tin nào về bạn vào các lượt truy cập đó.</p>
+
+<h2>5. Tệp sao lưu và xuất dữ liệu</h2>
+<p>Các tệp sao lưu (JSON, JSON mã hoá bằng mật khẩu), CSV và Excel do bạn chủ động tạo và được tải về thiết bị của bạn. Nơi bạn lưu hay gửi các tệp đó là do bạn quyết định.</p>
+
+<h2>6. Thu hồi quyền và xoá dữ liệu</h2>
+<ul>
+<li><b>Ngắt kết nối trên một thiết bị:</b> Cài đặt → “Ngắt kết nối” trong thẻ Đồng bộ với Google Drive.</li>
+<li><b>Thu hồi quyền:</b> vào <a href="https://myaccount.google.com/permissions" rel="noopener">myaccount.google.com/permissions</a>, chọn Smart Expense, bấm “Xoá quyền truy cập”.</li>
+<li><b>Xoá dữ liệu trên Drive:</b> vào <a href="https://drive.google.com/drive/settings" rel="noopener">Cài đặt Google Drive</a> → “Quản lý ứng dụng” → tìm Smart Expense → “Xoá dữ liệu ứng dụng ẩn”.</li>
+<li><b>Xoá dữ liệu trên thiết bị:</b> Cài đặt của ứng dụng → “Xoá toàn bộ dữ liệu”, hoặc xoá dữ liệu trang web trong trình duyệt.</li>
+</ul>
+
+<h2>7. Liên hệ</h2>
+<p>Mọi câu hỏi về quyền riêng tư: <a href="mailto:hungtrang201047@gmail.com">hungtrang201047@gmail.com</a>.</p>
+<p class="muted">Nếu chính sách này thay đổi, ngày cập nhật ở đầu trang sẽ được sửa.</p>
+</main>
+</body>
+</html>
