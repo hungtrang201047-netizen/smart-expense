@@ -459,7 +459,7 @@ function readTxForm(){
 function renderModal(){
   var m=ui.modal,box=document.getElementById('modal');
   if(!m){box.innerHTML='';return}
-  if(m.kind==='vault'||m.kind==='pin'){renderVaultModal();return}
+  if(m.kind==='vault'||m.kind==='pin'||m.kind==='vjoin'){renderVaultModal();return}
   if(m.kind==='tx'){
     var d=m.draft,cur=db.categories.filter(function(c){return c.kind===d.type&&(!c.archived||c.id===d.cat)});
     var opts='<option value="">— Chọn danh mục —</option>'+cur.map(function(c){return '<option value="'+esc(c.id)+'"'+(d.cat===c.id?' selected':'')+'>'+esc(c.name)+(c.archived?' (ẩn)':'')+'</option>'}).join('')+'<option value="__new__"'+(d.cat==='__new__'?' selected':'')+'>＋ Tạo danh mục mới…</option>';
@@ -770,7 +770,7 @@ async function decryptDb(text,pass){
 }
 
 /* ---------- đồng bộ Google Drive (vùng riêng appDataFolder, chỉ quyền drive.appdata) ---------- */
-var APP_VER='09/12/2026 · bản chia sẻ 1.2 (thử két mật khẩu)';
+var APP_VER='09/12/2026 · bản chia sẻ 1.2 (thử két mật khẩu + đồng bộ)';
 var CLIENT_ID='402413474301-f1oqu21k2qiqib4htk5aoect6i08r80r.apps.googleusercontent.com';
 var SCOPE='https://www.googleapis.com/auth/drive.appdata';
 var DRIVE_FILE='smart-expense.json';
@@ -801,6 +801,7 @@ function onToken(resp){
   try{localStorage.setItem(KEY_ON,'1')}catch(e){}
   syncState.kind='idle';
   syncNow(true);
+  vaultSyncSoon(1500);
 }
 function onTokErr(err){
   var t=err&&err.type;
@@ -830,8 +831,8 @@ async function dfetch(url,opt){
 }
 var DRIVE_API='https://www.googleapis.com/drive/v3/files',DRIVE_UP='https://www.googleapis.com/upload/drive/v3/files';
 /* Trả về {id,text} nếu đã có tệp, null nếu chưa có. Mọi lỗi mạng/HTTP đều ném lỗi (không coi là "chưa có tệp"). */
-async function driveGet(){
-  var q=encodeURIComponent("name='"+DRIVE_FILE+"' and trashed=false");
+async function driveGet(name){
+  var q=encodeURIComponent("name='"+(name||DRIVE_FILE)+"' and trashed=false");
   var lr=await dfetch(DRIVE_API+'?spaces=appDataFolder&q='+q+'&fields='+encodeURIComponent('files(id,modifiedTime)')+'&orderBy='+encodeURIComponent('modifiedTime desc')+'&pageSize=10');
   var lj;try{lj=await lr.json()}catch(e){throw new Error('BADREMOTE')}
   if(!lj||!Array.isArray(lj.files))throw new Error('BADREMOTE');
@@ -840,13 +841,13 @@ async function driveGet(){
   var gr=await dfetch(DRIVE_API+'/'+encodeURIComponent(id)+'?alt=media');
   return {id:id,text:await gr.text()};
 }
-async function drivePut(id,text){
+async function drivePut(id,text,name){
   if(id){
     await dfetch(DRIVE_UP+'/'+encodeURIComponent(id)+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:text});
     return id;
   }
   var bd='se'+Date.now().toString(36)+Math.random().toString(36).slice(2);
-  var body='--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name:DRIVE_FILE,parents:['appDataFolder']})+'\r\n--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+text+'\r\n--'+bd+'--';
+  var body='--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name:name||DRIVE_FILE,parents:['appDataFolder']})+'\r\n--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+text+'\r\n--'+bd+'--';
   var r=await dfetch(DRIVE_UP+'?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:body});
   var j=await r.json();return j&&j.id;
 }
@@ -978,7 +979,7 @@ function vaultInit(){
   })();
   return vault.loading;
 }
-function vaultLock(){vault.data=null;vault.key=null;clearTimeout(vault.timer);vault.timer=null;if(ui.modal&&(ui.modal.kind==='vault'||ui.modal.kind==='pin'))closeModal();if(ui.page==='mat-khau')render()}
+function vaultLock(){vault.data=null;vault.key=null;clearTimeout(vault.timer);vault.timer=null;if(ui.modal&&(ui.modal.kind==='vault'||ui.modal.kind==='pin'||ui.modal.kind==='vjoin'))closeModal();if(ui.page==='mat-khau')render()}
 function vaultTouch(){
   if(vaultLocked()||!vault.pinSet)return;
   clearTimeout(vault.timer);vault.timer=setTimeout(function(){vaultLock();toast('Két mật khẩu đã tự khoá.')},VAULT_IDLE);
@@ -1017,6 +1018,7 @@ function pageMatKhau(){
   var h='';
   if(!vault.pinSet)h+='<div class="banner red" data-act="v-pin" style="cursor:pointer">⚠️ Đang dùng PIN mặc định <b>'+DEFAULT_PIN+'</b> (ai cũng biết). Bấm để đặt PIN riêng.</div>';
   h+='<div class="card"><div class="actions" style="margin:0 0 10px"><button class="btn pri" data-act="v-add">＋ Thêm mật khẩu</button><button class="btn" data-act="v-lock">🔒 Khoá ngay</button><button class="btn" data-act="v-pin">🔑 Đổi PIN</button></div><div class="fld"><input data-bind="vq" placeholder="Tìm theo tên trang/ứng dụng hoặc tài khoản" value="'+esc(vault.q)+'"></div><div id="vlist">'+vaultRows()+'</div></div>';
+  h+='<div class="card" id="vsynccard">'+vaultSyncInner()+'</div>';
   h+='<div class="card"><p class="note">Mật khẩu được <b>mã hoá bằng PIN</b> (AES-256) trước khi lưu trên máy. Két tự khoá sau 5 phút không dùng (khi đã đặt PIN riêng). Quên PIN đã đặt thì không khôi phục được.</p></div>';
   return h;
 }
@@ -1026,6 +1028,8 @@ function renderVaultModal(){
     var e=m.id?vault.data.entries.filter(function(x){return x.id===m.id})[0]:null;if(m.id&&!e){closeModal();return}
     e=e||{site:'',user:'',pass:'',note:''};
     box.innerHTML='<div class="modalbg" data-act="bg"><div class="modal" role="dialog" aria-modal="true"><h2>'+(m.id?'Sửa mật khẩu':'Thêm mật khẩu')+'</h2><form id="vform" autocomplete="off"><div class="fld"><label>Trang / ứng dụng</label><input name="site" maxlength="120" value="'+esc(e.site)+'" required></div><div class="fld"><label>Tài khoản</label><input name="user" maxlength="200" autocapitalize="off" value="'+esc(e.user)+'"></div><div class="fld"><label>Mật khẩu</label><div class="inline"><input name="pass" id="vpass" type="password" maxlength="500" autocapitalize="off" value="'+esc(e.pass)+'"><button class="btn sm" type="button" data-act="v-show">Hiện</button><button class="btn sm" type="button" data-act="v-copy">Chép</button><button class="btn sm" type="button" data-act="v-gen">Tạo</button></div></div><div class="fld"><label>Ghi chú</label><input name="note" maxlength="1000" value="'+esc(e.note)+'"></div><div class="actions" style="justify-content:space-between"><div class="actions" style="margin:0"><button class="btn pri" type="submit">Lưu</button><button class="btn" type="button" data-act="close-modal">Huỷ</button></div>'+(m.id?'<button class="btn dng" type="button" data-act="v-del">Xoá</button>':'')+'</div></form></div></div>';
+  }else if(m.kind==='vjoin'){
+    box.innerHTML='<div class="modalbg" data-act="bg"><div class="modal" role="dialog" aria-modal="true"><h2>Kết nối két từ Drive</h2><form id="vjoin" autocomplete="off"><div class="fld"><label>Nhập PIN của két đã lưu trên Drive</label><input name="pin" type="password" maxlength="12" autocomplete="off" autocapitalize="off" required></div><p class="note">Mật khẩu đang có trên máy này (nếu có) sẽ được gộp vào két đó. Từ lúc này máy dùng PIN của két trên Drive.</p><div class="actions"><button class="btn pri" type="submit">Kết nối</button><button class="btn" type="button" data-act="close-modal">Huỷ</button></div></form></div></div>';
   }else if(m.kind==='pin'){
     box.innerHTML='<div class="modalbg" data-act="bg"><div class="modal" role="dialog" aria-modal="true"><h2>Đặt PIN riêng</h2><form id="vpin" autocomplete="off">'+(vault.pinSet?'<div class="fld"><label>PIN hiện tại</label><input name="old" type="password" maxlength="12" autocomplete="off" required></div>':'')+'<div class="fld"><label>PIN mới (6–12 ký tự, chữ hoặc số)</label><input name="p1" type="password" maxlength="12" autocomplete="off" autocapitalize="off" required></div><div class="fld"><label>Nhập lại PIN mới</label><input name="p2" type="password" maxlength="12" autocomplete="off" autocapitalize="off" required></div><p class="note">Chỉ cần 6 số là được, nhưng PIN có cả chữ và số sẽ khó đoán hơn. Quên PIN thì không khôi phục được.</p><div class="actions"><button class="btn pri" type="submit">Lưu PIN</button><button class="btn" type="button" data-act="close-modal">Huỷ</button></div></form></div></div>';
   }
@@ -1039,13 +1043,22 @@ document.addEventListener('click',function(e){
 },true);
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el)return;
-  var act=el.getAttribute('data-act');if(act.slice(0,2)!=='v-')return;
+  var act=el.getAttribute('data-act');
+  if(act==='nav'&&el.getAttribute('data-page')==='mat-khau'){vaultSyncSoon(300);return}
+  if(act.slice(0,2)!=='v-')return;
   var id=el.getAttribute('data-id');
   switch(act){
     case 'v-add':if(vaultLocked())return;ui.modal={kind:'vault',id:null};renderVaultModal();break;
     case 'v-edit':if(vaultLocked())return;ui.modal={kind:'vault',id:id};renderVaultModal();break;
     case 'v-pin':if(vaultLocked())return;ui.modal={kind:'pin'};renderVaultModal();break;
     case 'v-lock':vaultLock();break;
+    case 'v-signin':driveGo();break;
+    case 'v-sync':vaultSync(true);break;
+    case 'v-join':openJoin();break;
+    case 'v-overwrite':
+      if(!vault.pinSet){toast('Hãy đặt PIN riêng trước (bấm thanh đỏ).');break}
+      if(confirm('Bỏ két đang có trên Google Drive và thay bằng két của máy này? Két cũ trên Drive sẽ MẤT. Không thể hoàn tác.')&&confirm('Xác nhận lần cuối: ghi đè két trên Drive?')){lsSet(VUP,'1');vaultSync(true)}
+      break;
     case 'v-show':var p=document.getElementById('vpass');if(p){var sh=p.type==='password';p.type=sh?'text':'password';el.textContent=sh?'Ẩn':'Hiện'}break;
     case 'v-gen':var p2=document.getElementById('vpass');if(p2){p2.value=vaultGenPass();p2.type='text';}break;
     case 'v-copy':
@@ -1053,31 +1066,40 @@ document.addEventListener('click',function(e){
       (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(p3.value):Promise.reject()).then(function(){toast('Đã chép mật khẩu.')},function(){p3.type='text';p3.select();toast('Hãy chép thủ công (đã hiện mật khẩu).')});break;
     case 'v-del':
       if(!ui.modal||!ui.modal.id)break;
-      if(confirm('Xoá mật khẩu này? Không thể hoàn tác.')){vault.data.entries=vault.data.entries.filter(function(x){return x.id!==ui.modal.id});vault.data.deleted[ui.modal.id]=Date.now();vaultSave();closeModal();render()}
+      if(confirm('Xoá mật khẩu này? Không thể hoàn tác.')){vault.data.entries=vault.data.entries.filter(function(x){return x.id!==ui.modal.id});vault.data.deleted[ui.modal.id]=Date.now();vaultSave();closeModal();render();vaultSyncSoon()}
       break;
     case 'v-reset':
       if(confirm('Xoá toàn bộ két mật khẩu trên máy này? Không thể hoàn tác.')&&confirm('Xác nhận lần cuối: xoá hết mật khẩu đã lưu?')){
         try{localStorage.removeItem(VKEY)}catch(_){}
-        vault.env=null;vault.data=null;vault.key=null;vault.pinSet=false;vault.loaded=false;vault.bad=false;vault.q='';render();toast('Đã xoá két.');
+        vault.env=null;vault.data=null;vault.key=null;vault.pinSet=false;vault.loaded=false;vault.bad=false;vault.q='';vault.joinEnv=null;lsDel(VSYNCED);lsDel(VUP);vsetSync('idle');render();toast('Đã xoá két.');
       }break;
   }
 });
 document.addEventListener('submit',async function(e){
   var f=e.target;
   if(f.id==='vunlock'){
-    var ok=await vaultUnlock(f.elements['pin'].value);if(ok)render();
+    var ok=await vaultUnlock(f.elements['pin'].value);if(ok){render();vaultSyncSoon(500)}
   }else if(f.id==='vform'){
     var site=f.elements['site'].value.trim();if(!site||vaultLocked())return;
     var rec={site:site.slice(0,120),user:f.elements['user'].value.trim().slice(0,200),pass:f.elements['pass'].value.slice(0,500),note:f.elements['note'].value.trim().slice(0,1000),updatedAt:Date.now()},m=ui.modal;
     if(m&&m.id){var t=vault.data.entries.filter(function(x){return x.id===m.id})[0];if(t)Object.keys(rec).forEach(function(k){t[k]=rec[k]})}
     else{rec.id=uid();rec.createdAt=Date.now();vault.data.entries.push(rec)}
-    vaultSave();closeModal();render();toast('Đã lưu.');
+    vaultSave();closeModal();render();toast('Đã lưu.');vaultSyncSoon();
+  }else if(f.id==='vjoin'){
+    try{await vaultJoin(f.elements['pin'].value);closeModal();render();toast('Đã kết nối két từ Drive.');vaultSync(true)}
+    catch(err){toast(err&&err.message==='BADPIN'?'Sai PIN của két trên Drive.':'Không kết nối được két.')}
   }else if(f.id==='vpin'){
     var p1=f.elements['p1'].value,p2=f.elements['p2'].value,old=f.elements['old']?f.elements['old'].value:'';
     if(!vaultValidPin(p1)){toast('PIN phải gồm 6–12 ký tự, chỉ chữ và số.');return}
     if(p1===DEFAULT_PIN){toast('Hãy chọn PIN khác PIN mặc định.');return}
     if(p1!==p2){toast('Hai lần nhập PIN chưa giống nhau.');return}
-    try{await vaultChangePin(old,p1);closeModal();render();toast('Đã đặt PIN riêng.');vaultTouch()}
+    var wasSynced=lsGet(VSYNCED)==='1';
+    if(wasSynced){
+      if(!hasToken()){toast('Hãy đăng nhập Google (nút trong thẻ Đồng bộ két) rồi đổi PIN, để không làm lệch két giữa các máy.');return}
+      await vaultSync(false);
+      if(vault.sync.kind!=='ok'){toast('Chưa đồng bộ được két nên chưa đổi PIN (để tránh lệch dữ liệu giữa các máy).');return}
+    }
+    try{await vaultChangePin(old,p1);if(wasSynced)lsSet(VUP,'1');closeModal();render();toast('Đã đặt PIN riêng.');vaultTouch();vaultSyncSoon(300)}
     catch(err){toast(err&&err.message==='BADPIN'?'PIN hiện tại không đúng.':'Không đổi được PIN. Dữ liệu cũ vẫn giữ nguyên.')}
   }
 });
@@ -1085,6 +1107,119 @@ document.addEventListener('input',function(e){
   var el=e.target;
   if(el.getAttribute&&el.getAttribute('data-bind')==='vq'&&!vaultLocked()){vault.q=el.value;var l=document.getElementById('vlist');if(l)l.innerHTML=vaultRows()}
 });
+
+/* ---------- đồng bộ két qua Google Drive (tệp riêng vault-share.json, chỉ tải lên khi đã đặt PIN riêng) ---------- */
+var VAULT_FILE='vault-share.json',VSYNCED='seShare.vault.synced',VUP='seShare.vault.up';
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+vault.sync={kind:'idle',msg:'',at:null};vault.joinEnv=null;vault.syncTimer=null;
+function vaultSig(d){return stable({e:d.entries.slice().sort(byId),d:d.deleted})}
+/* gộp hai bản két: mục nào sửa sau cùng thì thắng; đã xoá (dấu xoá mới hơn lần sửa cuối) thì bỏ; kết quả không phụ thuộc thứ tự a/b */
+function mergeVault(a,b){
+  var del={};
+  [a.deleted,b.deleted].forEach(function(m){Object.keys(m).forEach(function(k){del[k]=Math.max(del[k]||0,m[k])})});
+  var map={};
+  [a,b].forEach(function(d){d.entries.forEach(function(e){
+    var x=map[e.id];
+    if(!x||e.updatedAt>x.updatedAt||(e.updatedAt===x.updatedAt&&stable(e)>stable(x)))map[e.id]=e;
+  })});
+  var out=vaultBlank();
+  Object.keys(map).forEach(function(id){var e=map[id];if(del[id]&&del[id]>=e.updatedAt)return;out.entries.push(e)});
+  out.deleted=del;return out;
+}
+function vaultParseRemote(text){
+  var o;try{o=JSON.parse(text)}catch(e){throw new Error('BADREMOTE')}
+  if(!o||o.app!=='smart-expense-vault'||o.v!==1||o.pinSet!==true||typeof o.salt!=='string'||typeof o.iv!=='string'||typeof o.data!=='string')throw new Error('BADREMOTE');
+  var it=Number(o.iter);if(!(it>=100000&&it<=2000000))throw new Error('BADREMOTE');
+  return o;
+}
+function vaultErr(e){
+  var m=e&&e.message;
+  if(m==='BADREMOTE')return 'Tệp két trên Google Drive bị hỏng hoặc không đúng định dạng nên app KHÔNG ghi đè nó. Két trên máy vẫn nguyên vẹn.';
+  if(m==='NOPIN')return 'Hãy đặt PIN riêng trước khi đồng bộ két.';
+  return syncMsg(e);
+}
+function vaultSyncText(){
+  var k=vault.sync.kind;
+  if(!hasToken())return wasOn()?'☁️ Cần chạm “Đăng nhập Google” để tiếp tục đồng bộ két.':'☁️ Chưa đăng nhập Google.';
+  if(k==='busy')return '☁️ Đang đồng bộ két…';
+  if(k==='ok')return '☁️ Đã đồng bộ két lúc '+new Date(vault.sync.at).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
+  if(k==='need-pin')return '⚠️ Hãy đặt PIN riêng (thanh đỏ phía trên) rồi mới đồng bộ két lên Drive.';
+  if(k==='join')return '⚠️ Đã có két trên Google Drive. Bấm “Kết nối két từ Drive” và nhập PIN của két đó.';
+  if(k==='need-unlock')return '🔒 Mở khoá két để đồng bộ.';
+  if(k==='err')return '⚠️ '+vault.sync.msg;
+  return '☁️ Chưa đồng bộ két.';
+}
+function vaultSyncInner(){
+  var h='<h2>☁️ Đồng bộ két (iPhone ↔ máy tính)</h2><p class="note">Dùng chung đăng nhập Google với phần chi tiêu. Két được <b>mã hoá bằng PIN trước khi</b> tải lên vùng riêng của ứng dụng trong Drive (tệp <code>vault-share.json</code>). PIN càng dài, két càng an toàn.</p><p id="vsyncmsg" class="'+(vault.sync.kind==='err'?'err':'note')+'">'+esc(vaultSyncText())+'</p><div class="actions">';
+  if(!hasToken())h+='<button class="btn pri" data-act="v-signin">Đăng nhập Google</button>';
+  else if(vault.sync.kind==='join')h+='<button class="btn pri" data-act="v-join">Kết nối két từ Drive</button><button class="btn dng sm" data-act="v-overwrite">Bỏ két trên Drive, dùng két này</button>';
+  else h+='<button class="btn pri" data-act="v-sync">🔄 Đồng bộ két ngay</button>';
+  return h+'</div>'+(!vault.pinSet?'<p class="note">Cần đặt PIN riêng trước khi tải két lên Drive (PIN mặc định ai cũng biết).</p>':'');
+}
+function vsetSync(kind,msg){
+  vault.sync.kind=kind;vault.sync.msg=msg||'';if(kind==='ok')vault.sync.at=Date.now();
+  var el=document.getElementById('vsynccard');if(el)el.innerHTML=vaultSyncInner();
+}
+async function vaultPush(id){
+  if(!vault.pinSet||!vault.env||vault.env.pinSet!==true)throw new Error('NOPIN');
+  await vaultQ;
+  await drivePut(id,JSON.stringify(vault.env),VAULT_FILE);
+  lsDel(VUP);lsSet(VSYNCED,'1');
+}
+async function vaultSyncRun(manual){
+  if(!hasToken()){vsetSync('idle');return}
+  if(!vault.loaded&&!lsGet(VKEY))return;           /* chưa từng dùng két trên máy này: không tạo két chỉ vì đồng bộ */
+  vsetSync('busy');
+  try{
+    await vaultInit();
+    if(vault.bad)throw new Error('BADREMOTE_LOCAL');
+    if(vaultLocked()){vsetSync('need-unlock');return}
+    var remote=await driveGet(VAULT_FILE),renv=null;
+    if(vaultLocked()){vsetSync('need-unlock');return}
+    if(remote)renv=vaultParseRemote(remote.text);
+    if(!vault.pinSet){
+      if(renv){vault.joinEnv=renv;vsetSync('join');if(manual)openJoin();return}
+      vsetSync('need-pin');return;
+    }
+    var changed=false;
+    if(!renv){await vaultPush(null)}
+    else{
+      var same=renv.salt===b64e(vault.salt)&&Number(renv.iter)===vault.iter;
+      if(!same){
+        if(lsGet(VUP)==='1'){await vaultPush(remote.id)}        /* vừa đổi PIN ở máy này: ghi đè bản cũ trên Drive */
+        else{vault.joinEnv=renv;vsetSync('join');if(manual)openJoin();return}
+      }else{
+        var rdata;
+        try{var pl=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(renv.iv)},vault.key,b64d(renv.data));rdata=vaultClean(JSON.parse(new TextDecoder().decode(pl)))}
+        catch(e){throw new Error('BADREMOTE')}
+        var merged=mergeVault(vault.data,rdata);
+        if(vaultSig(merged)!==vaultSig(vault.data)){vault.data=merged;await vaultSave();changed=true}
+        if(vaultSig(merged)!==vaultSig(rdata))await vaultPush(remote.id);
+        else lsSet(VSYNCED,'1');
+      }
+    }
+    vsetSync('ok');
+    if(changed&&ui.page==='mat-khau'&&!isEditing()&&!ui.modal)render();
+    if(manual)toast(changed?'Đã cập nhật két từ thiết bị khác':'Đã đồng bộ két');
+  }catch(e){
+    if(e&&e.message==='BADREMOTE_LOCAL')vsetSync('err','Két trên máy chưa mở được.');
+    else{vsetSync('err',vaultErr(e));if(manual)toast(vaultErr(e))}
+  }
+}
+var vsq=Promise.resolve();
+function vaultSync(manual){vsq=vsq.then(function(){return vaultSyncRun(manual)}).catch(function(){});return vsq}
+function vaultSyncSoon(ms){if(!hasToken())return;clearTimeout(vault.syncTimer);vault.syncTimer=setTimeout(function(){vaultSync(false)},ms==null?3000:ms)}
+function openJoin(){if(!vault.joinEnv||vaultLocked())return;ui.modal={kind:'vjoin'};renderVaultModal()}
+async function vaultJoin(pin){
+  var env=vault.joinEnv;if(!env)throw new Error('NOJOIN');
+  var salt=b64d(env.salt),iter=Number(env.iter),key=await deriveKey(pin,salt,iter),plain;
+  try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(env.iv)},key,b64d(env.data))}catch(e){throw new Error('BADPIN')}
+  var rdata=vaultClean(JSON.parse(new TextDecoder().decode(plain)));
+  vault.data=mergeVault(vault.data,rdata);vault.key=key;vault.salt=salt;vault.iter=iter;vault.pinSet=true;vault.joinEnv=null;
+  await vaultSave();
+}
 
 /* ---------- sự kiện ---------- */
 document.addEventListener('click',function(e){
