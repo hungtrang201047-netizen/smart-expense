@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chi tiêu">
+<meta name="theme-color" content="#2563eb">
+<title>Smart Expense – Quản lý chi tiêu cá nhân</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#0f172a;--mut:#64748b;--line:#e2e8f0;--pri:#2563eb;--pri-tx:#fff;--soft:#eef2ff;
+--ok:#15803d;--near:#a16207;--warn:#c2410c;--over:#b91c1c;--okbg:#dcfce7;--nearbg:#fef9c3;--warnbg:#ffedd5;--overbg:#fee2e2;--nonebg:#e2e8f0;--bar:#e2e8f0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1220;--card:#131c2e;--tx:#e5e7eb;--mut:#94a3b8;--line:#243049;--soft:#1b2745;
+--ok:#4ade80;--near:#facc15;--warn:#fb923c;--over:#f87171;--okbg:#14532d;--nearbg:#422006;--warnbg:#431407;--overbg:#450a0a;--nonebg:#243049;--bar:#243049}}
+:root[data-theme=dark]{--bg:#0b1220;--card:#131c2e;--tx:#e5e7eb;--mut:#94a3b8;--line:#243049;--soft:#1b2745;
+--ok:#4ade80;--near:#facc15;--warn:#fb923c;--over:#f87171;--okbg:#14532d;--nearbg:#422006;--warnbg:#431407;--overbg:#450a0a;--nonebg:#243049;--bar:#243049}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;min-width:0}
+input[type=color]{padding:2px;height:40px;width:56px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:0}
+#app{display:flex;min-height:100vh}
+nav.side{width:214px;flex:none;background:var(--card);border-right:1px solid var(--line);padding:16px 10px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{font-weight:800;font-size:17px;padding:4px 10px 14px;color:var(--pri)}
+.brand small{display:block;font-weight:500;font-size:12px;color:var(--mut)}
+.nav-i{display:flex;align-items:center;gap:10px;border:0;background:none;padding:10px 12px;border-radius:10px;cursor:pointer;text-align:left;font-weight:600;color:var(--mut)}
+.nav-i.on{background:var(--soft);color:var(--pri)}
+.nav-i .ic{font-size:18px}
+main{flex:1;min-width:0;padding:20px 26px 120px;max-width:1120px;margin:0 auto;width:100%}
+h1{font-size:22px;margin:0 0 12px}
+h2{font-size:16px;margin:0 0 10px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mbar{display:flex;gap:6px;align-items:center}
+.mbar select{width:auto;padding:8px 8px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 13px;cursor:pointer;font-weight:600}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-tx)}
+.btn.dng{color:var(--over)}
+.btn.sm{padding:5px 9px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
+.grid .card{margin:0}
+.lbl{color:var(--mut);font-size:13px}
+.big{font-size:21px;font-weight:800;margin-top:2px;word-break:break-word}
+.neg{color:var(--over)}.pos{color:var(--ok)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.b-ok{background:var(--okbg);color:var(--ok)}.b-near{background:var(--nearbg);color:var(--near)}
+.b-warn{background:var(--warnbg);color:var(--warn)}.b-over{background:var(--overbg);color:var(--over)}.b-none{background:var(--nonebg);color:var(--mut)}
+.pbar{height:10px;background:var(--bar);border-radius:999px;overflow:hidden;margin:8px 0 6px}
+.pbar i{display:block;height:100%;border-radius:999px}
+.f-ok{background:#16a34a}.f-near{background:#eab308}.f-warn{background:#f97316}.f-over{background:#dc2626}.f-none{background:#94a3b8}
+.row{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:0}
+.row .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.row .mid{flex:1;min-width:0}
+.row .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .a{font-weight:700;white-space:nowrap}
+.row.static{cursor:default}
+.empty{color:var(--mut);text-align:center;padding:18px 8px}
+.toolbar{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+@media(max-width:860px){.toolbar{grid-template-columns:1fr 1fr}.toolbar .q{grid-column:1/-1}}
+.fab{position:fixed;right:22px;bottom:24px;background:var(--pri);color:var(--pri-tx);border:0;border-radius:999px;padding:14px 22px;font-weight:800;font-size:16px;box-shadow:0 6px 18px rgba(37,99,235,.45);cursor:pointer;z-index:30}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.legend div{display:flex;gap:8px;align-items:center}
+.legend .dot{width:11px;height:11px;border-radius:3px;flex:none}
+.legend .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.donutwrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.donutwrap svg{width:150px;height:150px;flex:none}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+.modalbg{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--card);width:100%;max-width:520px;max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.modalbg{align-items:center}.modal{border-radius:18px}}
+.fld{margin-bottom:11px}.fld label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.seg button{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.seg button.on.chi{background:var(--overbg);color:var(--over);border-color:var(--over)}
+.seg button.on.thu{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.hidden{display:none!important}
+.banner{background:var(--nearbg);color:var(--near);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:600}
+.banner.red{background:var(--overbg);color:var(--over)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.inline{display:flex;gap:8px;align-items:center}
+.sw{width:16px;height:16px;border-radius:5px;flex:none}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;z-index:90;max-width:90vw;font-weight:600}
+.note{color:var(--mut);font-size:13px}
+@media(max-width:860px){
+ #app{display:block}
+ nav.side{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:auto;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:20;justify-content:space-around;gap:0}
+ .brand{display:none}
+ .nav-i{flex-direction:column;gap:1px;flex:1;padding:6px 1px;font-size:10.5px;text-align:center;border-radius:8px}
+ main{padding:14px 12px 150px}
+ .fab{right:14px;bottom:calc(78px + env(safe-area-inset-bottom))}
+ h1{font-size:19px}
+ .big{font-size:18px}
+ .row .s{white-space:normal}
+}
+#syncchip{margin:-6px 0 8px;font-size:12.5px}
+#syncchip:empty{display:none}
+details.guide{margin-top:10px}
+details.guide summary{cursor:pointer;font-weight:700;color:var(--pri)}
+details.guide ol{padding-left:20px;margin:8px 0}
+details.guide li{margin-bottom:7px}
+.err{color:var(--over)!important}
+</style>
+</head>
+<body>
+<noscript>Ứng dụng cần bật JavaScript.</noscript>
+<div id="app">
+  <nav class="side" id="nav"></nav>
+  <main id="view"></main>
+</div>
+<button class="fab" data-act="add-tx" aria-label="Thêm giao dịch">＋ Thêm giao dịch</button>
+<div id="modal"></div>
+<script>
+'use strict';
+/* ====== Smart Expense – bản một tệp, chạy offline, dữ liệu lưu trong trình duyệt của thiết bị ====== */
+var KEY='seShare.v1', KEY_PREV='seShare.v1.prev', KEY_PRE='seShare.truocDongBo', KEY_ON='seShare.driveOn';
+var PALETTE=['#2563eb','#16a34a','#f59e0b','#dc2626','#7c3aed','#0891b2','#db2777','#65a30d','#ea580c','#475569'];
+function nextColor(){var used={};db.categories.forEach(function(c){used[String(c.color).toLowerCase()]=1});for(var i=0;i<PALETTE.length;i++){if(!used[PALETTE[i]])return PALETTE[i]}return PALETTE[db.categories.length%PALETTE.length]}
+var SUGGEST_CHI=['Ăn uống','Đi lại','Nhà ở','Điện nước','Học tập','Giải trí','Sức khoẻ','Khác'];
+var SUGGEST_THU=['Lương','Thu khác'];
+var MAX_AMT=1e12;
+
+/* ---------- tiện ích ---------- */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(n){return String(Math.trunc(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+function money(n){return (n<0?'-':'')+fmt(n)+' đ'}
+function pad(n){return String(n).padStart(2,'0')}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function todayStr(){return ymd(new Date())}
+function curMonth(){return todayStr().slice(0,7)}
+function shiftMonth(m,delta){var p=m.split('-').map(Number),y=p[0],mo=p[1]+delta;y+=Math.floor((mo-1)/12);mo=((mo-1)%12+12)%12+1;return y+'-'+pad(mo)}
+function monthLabel(m){return 'Tháng '+Number(m.slice(5))+'/'+m.slice(0,4)}
+function dateLabel(d){return d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4)}
+function validDate(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;var d=new Date(s+'T00:00:00');return !isNaN(d)&&ymd(d)===s}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function parseMoney(s){var d=String(s==null?'':s).replace(/\D/g,'');if(!d)return null;return Number(d.slice(0,13))}
+function validAmt(n){return typeof n==='number'&&isFinite(n)&&Math.floor(n)===n&&n>=1&&n<=MAX_AMT}
+function validLimit(n){return typeof n==='number'&&isFinite(n)&&Math.floor(n)===n&&n>=0&&n<=MAX_AMT}
+
+/* ---------- dữ liệu ---------- */
+function stamp(v){v=Number(v);return isFinite(v)&&v>0?Math.floor(v):0}
+function blank(){return {version:1,categories:[],transactions:[],budgets:{},deleted:{tx:{},cat:{}},settings:{theme:'auto',lastBackup:null,lastSync:null}}}
+function sanitize(o){
+  if(!o||typeof o!=='object')throw new Error('Tệp không đúng định dạng.');
+  var out=blank(),fixed=0,seen={};
+  (Array.isArray(o.categories)?o.categories:[]).forEach(function(c){
+    if(!c||typeof c.id!=='string'||!c.id||seen[c.id]||typeof c.name!=='string'||!c.name.trim())return;
+    seen[c.id]=1;
+    out.categories.push({id:c.id,name:c.name.trim().slice(0,60),kind:c.kind==='thu'?'thu':'chi',
+      color:/^#[0-9a-fA-F]{6}$/.test(c.color)?c.color:PALETTE[0],archived:!!c.archived,updatedAt:stamp(c.updatedAt)});
+  });
+  (Array.isArray(o.transactions)?o.transactions:[]).forEach(function(t){
+    if(!t||typeof t.id!=='string'||!validDate(t.date)||!validAmt(t.amount)||(t.type!=='chi'&&t.type!=='thu')){fixed++;return}
+    var cid=(typeof t.categoryId==='string'&&seen[t.categoryId])?t.categoryId:null;
+    out.transactions.push({id:t.id,date:t.date,type:t.type,categoryId:cid,amount:t.amount,
+      title:String(t.title||'').slice(0,120),note:String(t.note||'').slice(0,500),createdAt:Number(t.createdAt)||0,updatedAt:stamp(t.updatedAt)||stamp(t.createdAt)});
+  });
+  var b=o.budgets&&typeof o.budgets==='object'?o.budgets:{};
+  Object.keys(b).forEach(function(k){
+    if(!/^\d{4}-\d{2}$/.test(k)||!b[k]||typeof b[k]!=='object')return;
+    var e={total:validLimit(b[k].total)?b[k].total:null,cats:{},stamp:{t:0,c:{}}};
+    var sp=b[k].stamp&&typeof b[k].stamp==='object'?b[k].stamp:{};
+    e.stamp.t=stamp(sp.t);
+    var cs=b[k].cats&&typeof b[k].cats==='object'?b[k].cats:{};
+    Object.keys(cs).forEach(function(id){if(seen[id]&&validLimit(cs[id]))e.cats[id]=cs[id]});
+    var sc=sp.c&&typeof sp.c==='object'?sp.c:{};
+    Object.keys(sc).forEach(function(id){if(seen[id])e.stamp.c[id]=stamp(sc[id])});
+    out.budgets[k]=e;
+  });
+  var dl=o.deleted&&typeof o.deleted==='object'?o.deleted:{};
+  ['tx','cat'].forEach(function(k){
+    var m=dl[k]&&typeof dl[k]==='object'?dl[k]:{};
+    Object.keys(m).forEach(function(id){var v=stamp(m[id]);if(v)out.deleted[k][id]=v});
+  });
+  var s=o.settings&&typeof o.settings==='object'?o.settings:{};
+  out.settings.theme=(s.theme==='light'||s.theme==='dark')?s.theme:'auto';
+  out.settings.lastBackup=typeof s.lastBackup==='string'?s.lastBackup:null;
+  out.settings.lastSync=typeof s.lastSync==='string'?s.lastSync:null;
+  out.skipped=fixed;
+  return out;
+}
+var memoryOnly=false;
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(!raw)return blank();
+    var d=sanitize(JSON.parse(raw));delete d.skipped;return d;
+  }catch(e){
+    if(e&&e.name==='SecurityError'){memoryOnly=true;return blank()}
+    try{var raw2=localStorage.getItem(KEY);if(raw2)localStorage.setItem(KEY+'.corrupt',raw2)}catch(_){}
+    return blank();
+  }
+}
+var db=load();
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(db));if(!quietSave)scheduleSync();return true}
+  catch(e){memoryOnly=true;toast('⚠️ Không lưu được vào thiết bị. Hãy sao lưu JSON ngay.');return false}
+}
+
+/* ---------- nghiệp vụ ---------- */
+function catById(id){for(var i=0;i<db.categories.length;i++)if(db.categories[i].id===id)return db.categories[i];return null}
+function catName(id){var c=catById(id);return c?c.name:(id?'Không rõ':'Không phân loại')}
+function catColor(id){var c=catById(id);return c?c.color:'#94a3b8'}
+function monthTx(m){return db.transactions.filter(function(t){return t.date.slice(0,7)===m})}
+function totals(m){
+  var chi=0,thu=0,byCat={};
+  monthTx(m).forEach(function(t){
+    if(t.type==='chi'){chi+=t.amount;var k=t.categoryId||'_';byCat[k]=(byCat[k]||0)+t.amount}else thu+=t.amount;
+  });
+  return {chi:chi,thu:thu,byCat:byCat};
+}
+function budgetOf(m){return db.budgets[m]||{total:null,cats:{},stamp:{t:0,c:{}}}}
+/* Trả về trạng thái theo ngưỡng 80/90/100%. limit=null: chưa đặt; limit=0: đã đặt bằng 0. */
+function status(spent,limit){
+  if(limit==null)return {code:'none',label:'Chưa đặt ngân sách',pct:null};
+  if(limit<=0)return spent>0?{code:'over',label:'Vượt ngân sách',pct:null}:{code:'ok',label:'Bình thường',pct:null};
+  var pct=Math.floor(spent*1000/limit)/10;
+  if(spent>=limit)return {code:'over',label:'Vượt ngân sách',pct:pct};
+  if(spent*10>=limit*9)return {code:'warn',label:'Cảnh báo',pct:pct};
+  if(spent*5>=limit*4)return {code:'near',label:'Sắp đạt hạn mức',pct:pct};
+  return {code:'ok',label:'Bình thường',pct:pct};
+}
+function monthAgg(y){
+  var a=[];for(var i=0;i<12;i++)a.push({chi:0,thu:0});
+  db.transactions.forEach(function(t){
+    if(t.date.slice(0,4)!==String(y))return;
+    var m=Number(t.date.slice(5,7))-1;a[m][t.type]+=t.amount;
+  });
+  return a;
+}
+function csvCell(v){
+  var s=String(v==null?'':v);
+  if(/^[=+\-@\t\r]/.test(s))s="'"+s; /* chặn công thức khi mở bằng Excel */
+  return /[",\n\r;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+function toCsv(list){
+  var rows=[['Ngày','Loại','Danh mục','Số tiền (VND)','Nội dung','Ghi chú']];
+  list.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.createdAt-b.createdAt}).forEach(function(t){
+    rows.push([dateLabel(t.date),t.type==='thu'?'Thu':'Chi',catName(t.categoryId),t.amount,t.title,t.note]);
+  });
+  return '﻿'+rows.map(function(r){return r.map(function(c,i){return i===3?c:csvCell(c)}).join(',')}).join('\r\n');
+}
+
+/* ---------- trạng thái giao diện ---------- */
+var ui={page:'tong-quan',month:curMonth(),year:Number(curMonth().slice(0,4)),q:'',fType:'',fCat:'',scope:'month',sort:'date-desc',modal:null};
+var NAV=[['tong-quan','📊','Tổng quan'],['giao-dich','🧾','Giao dịch'],['danh-muc','🗂️','Danh mục'],['ngan-sach','🎯','Ngân sách'],['bao-cao','📈','Báo cáo'],['mat-khau','🔐','Mật khẩu'],['cai-dat','⚙️','Cài đặt']];
+function toast(msg){
+  var t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);
+  setTimeout(function(){t.remove()},2600);
+}
+function applyTheme(){var r=document.documentElement;if(db.settings.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',db.settings.theme)}
+
+/* ---------- thành phần giao diện ---------- */
+function badge(s){return '<span class="badge b-'+s.code+'">'+esc(s.label)+'</span>'}
+function statusBlock(spent,limit){
+  var s=status(spent,limit),w=s.pct==null?(s.code==='over'?100:0):Math.min(100,s.pct);
+  var info=limit==null?'Chưa đặt hạn mức':('Đã chi '+money(spent)+' / '+money(limit)+(s.pct==null?'':' · '+String(s.pct).replace('.',',')+'%'));
+  return '<div class="pbar"><i class="f-'+s.code+'" style="width:'+w+'%"></i></div><div class="inline" style="justify-content:space-between;flex-wrap:wrap"><span class="note">'+esc(info)+'</span>'+badge(s)+'</div>';
+}
+function monthBar(){
+  var p=ui.month.split('-'),y=Number(p[0]),m=Number(p[1]);
+  var ys={};ys[y]=1;ys[Number(curMonth().slice(0,4))]=1;ys[Number(curMonth().slice(0,4))+1]=1;
+  db.transactions.forEach(function(t){ys[Number(t.date.slice(0,4))]=1});
+  var years=Object.keys(ys).map(Number).sort();
+  var mo='';for(var i=1;i<=12;i++)mo+='<option value="'+i+'"'+(i===m?' selected':'')+'>Tháng '+i+'</option>';
+  var yo=years.map(function(v){return '<option'+(v===y?' selected':'')+'>'+v+'</option>'}).join('');
+  return '<div class="mbar"><button class="btn" data-act="month-prev" aria-label="Tháng trước">‹</button><select data-bind="msel" aria-label="Tháng">'+mo+'</select><select data-bind="ysel" aria-label="Năm">'+yo+'</select><button class="btn" data-act="month-next" aria-label="Tháng sau">›</button><button class="btn sm" data-act="month-today">Tháng này</button></div>';
+}
+function txRow(t){
+  var sign=t.type==='thu'?'+':'-';
+  return '<div class="row" data-act="edit-tx" data-id="'+esc(t.id)+'"><span class="dot" style="background:'+catColor(t.categoryId)+'"></span><div class="mid"><div class="t">'+esc(t.title||catName(t.categoryId))+'</div><div class="s">'+dateLabel(t.date)+' · '+esc(catName(t.categoryId))+(t.note?' · '+esc(t.note):'')+'</div></div><div class="a '+(t.type==='thu'?'pos':'')+'">'+sign+fmt(t.amount)+' đ</div></div>';
+}
+function donut(items){
+  var tot=items.reduce(function(s,i){return s+i.value},0);
+  if(!tot)return '<div class="empty">Chưa có khoản chi trong tháng này</div>';
+  var off=0,segs=items.map(function(i){
+    var p=i.value*100/tot;
+    var s='<circle r="15.9155" cx="21" cy="21" fill="none" stroke="'+i.color+'" stroke-width="6" stroke-dasharray="'+p+' '+(100-p)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 21 21)"><title>'+esc(i.name)+': '+money(i.value)+'</title></circle>';
+    off+=p;return s;
+  }).join('');
+  var leg=items.map(function(i){return '<div><span class="dot" style="background:'+i.color+'"></span><span class="n">'+esc(i.name)+'</span><b>'+fmt(i.value)+'</b><span class="note" style="width:46px;text-align:right">'+(Math.round(i.value*1000/tot)/10).toString().replace('.',',')+'%</span></div>'}).join('');
+  return '<div class="donutwrap"><svg viewBox="0 0 42 42" role="img" aria-label="Biểu đồ chi tiêu theo danh mục">'+segs+'</svg><div class="legend" style="flex:1;min-width:180px">'+leg+'</div></div>';
+}
+function catItems(m){
+  var t=totals(m),items=[];
+  Object.keys(t.byCat).forEach(function(k){items.push({name:k==='_'?'Không phân loại':catName(k),color:k==='_'?'#94a3b8':catColor(k),value:t.byCat[k],id:k})});
+  items.sort(function(a,b){return b.value-a.value});
+  return items;
+}
+
+/* ---------- các trang ---------- */
+function pageTong(){
+  var m=ui.month,t=totals(m),b=budgetOf(m),s=status(t.chi,b.total);
+  var left=b.total==null?null:b.total-t.chi,h='';
+  var days=null;
+  if(!wasOn()&&db.transactions.length&&(db.settings.lastBackup==null||(Date.now()-Date.parse(db.settings.lastBackup))>14*864e5)){
+    days=db.settings.lastBackup?Math.floor((Date.now()-Date.parse(db.settings.lastBackup))/864e5):null;
+    h+='<div class="banner" data-act="nav" data-page="cai-dat" style="cursor:pointer">💾 '+(days==null?'Chưa sao lưu lần nào':'Đã '+days+' ngày chưa sao lưu')+' – bấm để sao lưu dữ liệu.</div>';
+  }
+  if(memoryOnly)h+='<div class="banner red">⚠️ Trình duyệt không cho lưu dữ liệu. Dữ liệu sẽ mất khi đóng trang – hãy sao lưu JSON.</div>';
+  if(!db.categories.length)h+='<div class="card"><h2>Bắt đầu</h2><p class="note">Chưa có danh mục. Bạn có thể tự tạo ở mục Danh mục, hoặc dùng bộ gợi ý (sửa/xoá tuỳ ý).</p><div class="actions"><button class="btn pri" data-act="suggest-cats">Dùng danh mục gợi ý</button><button class="btn" data-act="nav" data-page="danh-muc">Tự tạo danh mục</button></div></div>';
+  h+='<div class="grid">'
+   +'<div class="card"><div class="lbl">Ngân sách tháng</div><div class="big">'+(b.total==null?'Chưa đặt':money(b.total))+'</div></div>'
+   +'<div class="card"><div class="lbl">Thu nhập</div><div class="big pos">'+money(t.thu)+'</div></div>'
+   +'<div class="card"><div class="lbl">Đã chi</div><div class="big">'+money(t.chi)+'</div></div>'
+   +'<div class="card"><div class="lbl">Còn lại</div><div class="big '+(left!=null&&left<0?'neg':'')+'">'+(left==null?'—':money(left))+'</div></div></div>';
+  h+='<div class="card"><h2>Mức sử dụng ngân sách</h2>'+statusBlock(t.chi,b.total)+'</div>';
+  var warns=[];
+  db.categories.forEach(function(c){
+    if(c.kind!=='chi'||b.cats[c.id]==null)return;
+    var st=status(t.byCat[c.id]||0,b.cats[c.id]);
+    if(st.code==='near'||st.code==='warn'||st.code==='over')warns.push({c:c,st:st,spent:t.byCat[c.id]||0,lim:b.cats[c.id]});
+  });
+  warns.sort(function(a,b){return (b.st.pct==null?1e9:b.st.pct)-(a.st.pct==null?1e9:a.st.pct)});
+  if(warns.length)h+='<div class="card"><h2>⚠️ Danh mục cần chú ý</h2>'+warns.map(function(w){return '<div class="row static"><span class="dot" style="background:'+w.c.color+'"></span><div class="mid"><div class="t">'+esc(w.c.name)+'</div><div class="s">'+money(w.spent)+' / '+money(w.lim)+(w.st.pct==null?'':' · '+String(w.st.pct).replace('.',',')+'%')+'</div></div>'+badge(w.st)+'</div>'}).join('')+'</div>';
+  var recent=monthTx(m).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.createdAt-a.createdAt}).slice(0,6);
+  h+='<div class="cols"><div class="card"><h2>Chi tiêu theo danh mục</h2>'+donut(catItems(m))+'</div>'
+   +'<div class="card"><h2>Giao dịch gần nhất</h2>'+(recent.length?recent.map(txRow).join(''):'<div class="empty">Chưa có giao dịch trong '+monthLabel(m).toLowerCase()+'</div>')+'</div></div>';
+  return h;
+}
+function filteredTx(){
+  var q=ui.q.trim().toLowerCase();
+  var a=db.transactions.filter(function(t){
+    if(ui.scope==='month'&&t.date.slice(0,7)!==ui.month)return false;
+    if(ui.scope==='year'&&t.date.slice(0,4)!==ui.month.slice(0,4))return false;
+    if(ui.fType&&t.type!==ui.fType)return false;
+    if(ui.fCat&&t.categoryId!==ui.fCat)return false;
+    if(q&&!(t.title.toLowerCase().indexOf(q)>=0||t.note.toLowerCase().indexOf(q)>=0||catName(t.categoryId).toLowerCase().indexOf(q)>=0||(/^\d+$/.test(q)&&String(t.amount).indexOf(q)>=0)))return false;
+    return true;
+  });
+  var S={'date-desc':function(x,y){return x.date<y.date?1:x.date>y.date?-1:y.createdAt-x.createdAt},
+    'date-asc':function(x,y){return x.date<y.date?-1:x.date>y.date?1:x.createdAt-y.createdAt},
+    'amt-desc':function(x,y){return y.amount-x.amount},'amt-asc':function(x,y){return x.amount-y.amount}};
+  return a.sort(S[ui.sort]||S['date-desc']);
+}
+function txListHtml(){
+  var a=filteredTx(),thu=0,chi=0;
+  a.forEach(function(t){if(t.type==='thu')thu+=t.amount;else chi+=t.amount});
+  if(!a.length)return '<div class="card"><div class="empty">Không có giao dịch phù hợp.</div></div>';
+  return '<div class="note" style="margin:0 2px 8px">'+a.length+' giao dịch · Thu '+money(thu)+' · Chi '+money(chi)+'</div><div class="card" style="padding:4px 12px">'+a.slice(0,500).map(txRow).join('')+'</div>'+(a.length>500?'<div class="note">Chỉ hiển thị 500 giao dịch đầu – hãy lọc hẹp hơn.</div>':'');
+}
+function pageGiaoDich(){
+  var co='<option value="">Mọi danh mục</option>'+db.categories.map(function(c){return '<option value="'+esc(c.id)+'"'+(ui.fCat===c.id?' selected':'')+'>'+esc(c.name)+(c.archived?' (ẩn)':'')+'</option>'}).join('');
+  function sel(v,cur){return v===cur?' selected':''}
+  return '<div class="toolbar"><input class="q" data-bind="q" type="search" placeholder="Tìm nội dung, ghi chú, danh mục, số tiền…" value="'+esc(ui.q)+'">'
+   +'<select data-bind="scope"><option value="month"'+sel('month',ui.scope)+'>'+esc(monthLabel(ui.month))+'</option><option value="year"'+sel('year',ui.scope)+'>Cả năm '+ui.month.slice(0,4)+'</option><option value="all"'+sel('all',ui.scope)+'>Tất cả thời gian</option></select>'
+   +'<select data-bind="ftype"><option value="">Thu và chi</option><option value="chi"'+sel('chi',ui.fType)+'>Chỉ chi</option><option value="thu"'+sel('thu',ui.fType)+'>Chỉ thu</option></select>'
+   +'<select data-bind="fcat">'+co+'</select>'
+   +'<select data-bind="sort"><option value="date-desc"'+sel('date-desc',ui.sort)+'>Mới nhất trước</option><option value="date-asc"'+sel('date-asc',ui.sort)+'>Cũ nhất trước</option><option value="amt-desc"'+sel('amt-desc',ui.sort)+'>Số tiền giảm dần</option><option value="amt-asc"'+sel('amt-asc',ui.sort)+'>Số tiền tăng dần</option></select></div>'
+   +'<div id="txlist">'+txListHtml()+'</div>';
+}
+function catRows(kind){
+  var l=db.categories.filter(function(c){return c.kind===kind});
+  if(!l.length)return '<div class="empty">Chưa có danh mục</div>';
+  return l.map(function(c){
+    var n=db.transactions.filter(function(t){return t.categoryId===c.id}).length;
+    return '<div class="row static"><span class="sw" style="background:'+c.color+'"></span><div class="mid"><div class="t"'+(c.archived?' style="opacity:.55"':'')+'>'+esc(c.name)+(c.archived?' (đã ẩn)':'')+'</div><div class="s">'+n+' giao dịch</div></div>'
+     +'<button class="btn sm" data-act="edit-cat" data-id="'+esc(c.id)+'">Sửa</button><button class="btn sm" data-act="toggle-cat" data-id="'+esc(c.id)+'">'+(c.archived?'Hiện':'Ẩn')+'</button><button class="btn sm dng" data-act="del-cat" data-id="'+esc(c.id)+'">Xoá</button></div>';
+  }).join('');
+}
+function pageDanhMuc(){
+  var next=PALETTE[db.categories.length%PALETTE.length];
+  return '<div class="card"><h2>Thêm danh mục</h2><form id="catform"><div class="inline"><input name="name" placeholder="Tên danh mục, ví dụ: Ăn uống" maxlength="60" required><input type="color" name="color" value="'+next+'" aria-label="Màu"></div><div class="inline" style="margin-top:8px"><select name="kind"><option value="chi">Danh mục chi</option><option value="thu">Danh mục thu</option></select><button class="btn pri" type="submit" style="white-space:nowrap">Thêm</button></div></form>'
+   +(db.categories.length?'':'<div class="actions"><button class="btn" data-act="suggest-cats">Dùng danh mục gợi ý</button></div>')+'</div>'
+   +'<div class="cols"><div class="card"><h2>Danh mục chi</h2>'+catRows('chi')+'</div><div class="card"><h2>Danh mục thu</h2>'+catRows('thu')+'</div></div>'
+   +'<p class="note">Xoá chỉ được khi danh mục chưa có giao dịch. Nếu đã có, hãy chọn Ẩn để giữ nguyên lịch sử và báo cáo.</p>';
+}
+function budgetCats(m){
+  var t=totals(m),b=budgetOf(m);
+  return db.categories.filter(function(c){return c.kind==='chi'&&(!c.archived||t.byCat[c.id]||b.cats[c.id]!=null)});
+}
+function budSummaryHtml(){
+  var m=ui.month,t=totals(m),b=budgetOf(m),sumCats=0,any=false;
+  Object.keys(b.cats).forEach(function(k){sumCats+=b.cats[k];any=true});
+  var h=statusBlock(t.chi,b.total);
+  if(any)h+='<div class="note" style="margin-top:6px">Tổng hạn mức các danh mục: <b>'+money(sumCats)+'</b>'+(b.total!=null&&sumCats>b.total?' <span class="neg">– lớn hơn ngân sách tổng '+money(sumCats-b.total)+'</span>':'')+'</div>';
+  return h;
+}
+function pageNganSach(){
+  var m=ui.month,b=budgetOf(m),t=totals(m),cats=budgetCats(m);
+  var h='<div class="card"><h2>Ngân sách tổng – '+esc(monthLabel(m))+'</h2><div class="inline"><input class="money-in" data-bind="bud-total" inputmode="numeric" placeholder="Chưa đặt – nhập số tiền (đ)" value="'+(b.total==null?'':fmt(b.total))+'"><button class="btn" data-act="copy-budget" style="white-space:nowrap">Chép từ tháng trước</button></div><div id="budsum">'+budSummaryHtml()+'</div><p class="note">Để trống = chưa đặt. Nhập 0 = đặt ngân sách bằng 0 (mọi khoản chi sẽ bị tính là vượt). Đổi hạn mức không làm thay đổi giao dịch đã nhập.</p></div>';
+  h+='<div class="card"><h2>Hạn mức theo danh mục</h2>';
+  if(!cats.length)h+='<div class="empty">Chưa có danh mục chi. Hãy tạo ở mục Danh mục.</div>';
+  cats.forEach(function(c){
+    h+='<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="inline" style="justify-content:space-between"><b><span class="sw" style="background:'+c.color+';display:inline-block;vertical-align:-2px;margin-right:6px"></span>'+esc(c.name)+'</b><input class="money-in" style="max-width:170px;text-align:right" data-bind="bud-cat" data-cat="'+esc(c.id)+'" inputmode="numeric" placeholder="Chưa đặt" value="'+(b.cats[c.id]==null?'':fmt(b.cats[c.id]))+'"></div><div class="bs" data-cat="'+esc(c.id)+'">'+statusBlock(t.byCat[c.id]||0,b.cats[c.id]==null?null:b.cats[c.id])+'</div></div>';
+  });
+  return h+'</div>';
+}
+function updateBudgetViews(){
+  var m=ui.month,t=totals(m),b=budgetOf(m),s=document.getElementById('budsum');
+  if(s)s.innerHTML=budSummaryHtml();
+  document.querySelectorAll('.bs').forEach(function(el){
+    var id=el.getAttribute('data-cat');
+    el.innerHTML=statusBlock(t.byCat[id]||0,b.cats[id]==null?null:b.cats[id]);
+  });
+}
+function pageBaoCao(){
+  var y=ui.year,agg=monthAgg(y),sumThu=0,sumChi=0;
+  agg.forEach(function(a){sumThu+=a.thu;sumChi+=a.chi});
+  var max=1;agg.forEach(function(a){max=Math.max(max,a.thu,a.chi)});
+  var bars='',i;
+  for(i=0;i<12;i++){
+    var x=12+i*28,ht=Math.round(agg[i].thu/max*110),hc=Math.round(agg[i].chi/max*110);
+    bars+='<rect x="'+x+'" y="'+(125-ht)+'" width="10" height="'+ht+'" rx="2" fill="#16a34a"><title>T'+(i+1)+' – Thu '+money(agg[i].thu)+'</title></rect><rect x="'+(x+11)+'" y="'+(125-hc)+'" width="10" height="'+hc+'" rx="2" fill="#2563eb"><title>T'+(i+1)+' – Chi '+money(agg[i].chi)+'</title></rect><text x="'+(x+10)+'" y="140" font-size="9" text-anchor="middle" fill="currentColor" opacity=".7">'+(i+1)+'</text>';
+  }
+  var rows='';
+  for(i=0;i<12;i++)rows+='<tr><td>Tháng '+(i+1)+'</td><td>'+fmt(agg[i].thu)+'</td><td>'+fmt(agg[i].chi)+'</td><td class="'+(agg[i].thu-agg[i].chi<0?'neg':'')+'">'+(agg[i].thu-agg[i].chi<0?'-':'')+fmt(agg[i].thu-agg[i].chi)+'</td></tr>';
+  rows+='<tr><td><b>Cả năm</b></td><td><b>'+fmt(sumThu)+'</b></td><td><b>'+fmt(sumChi)+'</b></td><td class="'+(sumThu-sumChi<0?'neg':'')+'"><b>'+(sumThu-sumChi<0?'-':'')+fmt(sumThu-sumChi)+'</b></td></tr>';
+  var top=monthTx(ui.month).filter(function(t){return t.type==='chi'}).sort(function(a,b){return b.amount-a.amount}).slice(0,5);
+  return '<div class="card"><div class="inline" style="justify-content:space-between"><h2 style="margin:0">Năm '+y+'</h2><div class="mbar"><button class="btn" data-act="year-prev">‹</button><button class="btn" data-act="year-next">›</button></div></div>'
+   +'<svg viewBox="0 0 350 148" style="width:100%;height:auto;margin-top:8px" role="img" aria-label="Thu chi theo tháng"><line x1="8" x2="344" y1="125" y2="125" stroke="currentColor" opacity=".25"/>'+bars+'</svg>'
+   +'<div class="note"><span style="color:#16a34a">■</span> Thu &nbsp; <span style="color:#2563eb">■</span> Chi</div>'
+   +'<table style="margin-top:8px"><tr><th>Tháng</th><th>Thu</th><th>Chi</th><th>Chênh lệch</th></tr>'+rows+'</table></div>'
+   +'<div class="cols"><div class="card"><h2>Chi theo danh mục – '+esc(monthLabel(ui.month))+'</h2>'+donut(catItems(ui.month))+'</div>'
+   +'<div class="card"><h2>5 khoản chi lớn nhất – '+esc(monthLabel(ui.month))+'</h2>'+(top.length?top.map(txRow).join(''):'<div class="empty">Chưa có khoản chi</div>')+'</div></div>';
+}
+function pageCaiDat(){
+  var lb=db.settings.lastBackup,size=0;try{size=Math.round(JSON.stringify(db).length/1024)}catch(e){}
+  return '<div class="card"><h2>Sao lưu & khôi phục</h2><p class="note">Dữ liệu nằm trong trình duyệt của thiết bị này. Hãy sao lưu JSON định kỳ để phòng mất máy hoặc bị xoá dữ liệu trình duyệt. Muốn điện thoại và máy tính tự khớp nhau, dùng mục Đồng bộ với Google Drive bên dưới.</p>'
+   +'<div class="actions"><button class="btn pri" data-act="backup-json">⬇️ Sao lưu (JSON)</button><button class="btn" data-act="restore-json">⬆️ Khôi phục từ tệp</button><input type="file" id="restorefile" accept=".json,application/json" class="hidden"></div>'
+   +'<p class="note">Lần sao lưu gần nhất: <b>'+(lb?new Date(lb).toLocaleString('vi-VN'):'chưa có')+'</b> · '+db.transactions.length+' giao dịch · '+db.categories.length+' danh mục · ~'+size+' KB</p></div>'
+   +'<div class="card"><h2>🔐 Sao lưu mã hoá bằng tệp (lưu vào Drive)</h2><p class="note">Tạo tệp sao lưu <b>mã hoá bằng mật khẩu</b> rồi lưu vào Google Drive. Khôi phục: chọn lại tệp đó từ Drive, app tự giải mã.</p><ol class="note" style="padding-left:18px;margin:6px 0"><li><b>Sao lưu:</b> bấm nút bên dưới → trên iPhone chọn <b>Drive</b> trong bảng Chia sẻ (cần cài app Google Drive); trên laptop tệp được tải về, bạn kéo vào Drive.</li><li><b>Khôi phục:</b> bấm “Khôi phục từ Drive” → chọn tệp <code>smart-expense-ma-hoa-….json</code> (iPhone: Duyệt → Drive) → nhập mật khẩu.</li></ol><div class="actions"><button class="btn pri" data-act="backup-enc">☁️ Sao lưu mã hoá → Drive</button><button class="btn" data-act="restore-json">⬇️ Khôi phục từ Drive</button></div></div>'
+   +syncCardHtml()
+   +'<div class="card"><h2>Gộp thủ công bằng tệp (dự phòng)</h2><p class="note">Gộp dữ liệu từ tệp sao lưu của thiết bị kia: giao dịch mới được thêm, giao dịch nào sửa sau cùng thì thắng, giao dịch đã xoá ở một máy sẽ xoá ở máy còn lại. Dữ liệu của máy này không bị ghi đè.</p><ol class="note" style="padding-left:18px;margin:6px 0"><li>Máy A: Sao lưu (JSON), gửi tệp sang máy B (AirDrop, iCloud Drive, Zalo…).</li><li>Máy B: bấm “Gộp từ tệp” và chọn tệp đó. Muốn máy A cập nhật theo, sao lưu ở máy B rồi gộp ngược về máy A.</li></ol><div class="actions"><button class="btn pri" data-act="merge-json">🔀 Gộp từ tệp</button><input type="file" id="mergefile" accept=".json,application/json" class="hidden">'+(hasPrev()?'<button class="btn" data-act="undo-last">↩️ Hoàn tác lần gộp/khôi phục gần nhất</button>':'')+'</div><p class="note">Lần gộp gần nhất: <b>'+(db.settings.lastSync?new Date(db.settings.lastSync).toLocaleString('vi-VN'):'chưa có')+'</b></p></div>'
+   +'<div class="card"><h2>Xuất dữ liệu</h2><div class="actions"><button class="btn pri" data-act="export-xlsx" data-scope="month">Excel (.xlsx) – '+esc(monthLabel(ui.month))+'</button><button class="btn pri" data-act="export-xlsx" data-scope="all">Excel (.xlsx) – tất cả</button></div><div class="actions"><button class="btn" data-act="export-csv" data-scope="month">CSV – tháng đang chọn</button><button class="btn" data-act="export-csv" data-scope="all">CSV – tất cả</button></div><p class="note">Tệp Excel gồm 3 trang tính: Giao dịch, Theo danh mục, Theo tháng.</p></div>'
+   +'<div class="card"><h2>Giao diện</h2><select data-bind="theme"><option value="auto"'+(db.settings.theme==='auto'?' selected':'')+'>Theo hệ thống</option><option value="light"'+(db.settings.theme==='light'?' selected':'')+'>Sáng</option><option value="dark"'+(db.settings.theme==='dark'?' selected':'')+'>Tối</option></select></div>'
+   +'<div class="card"><h2>Lưu ý trên iPhone</h2><p class="note">Safari có thể xoá dữ liệu của trang web lâu không mở. Nên dùng Chia sẻ → “Thêm vào Màn hình chính” và vẫn sao lưu JSON định kỳ.</p></div>'
+   +'<div class="card"><h2>Xoá toàn bộ dữ liệu</h2><p class="note">Không thể hoàn tác. Nên sao lưu trước.</p><button class="btn dng" data-act="reset-all">Xoá tất cả dữ liệu</button></div>';
+}
+var TITLES={'tong-quan':'Tổng quan','giao-dich':'Giao dịch','danh-muc':'Danh mục','ngan-sach':'Ngân sách','bao-cao':'Báo cáo','mat-khau':'Két mật khẩu','cai-dat':'Sao lưu và cài đặt'};
+var NEEDS_MONTH={'tong-quan':1,'giao-dich':1,'ngan-sach':1,'bao-cao':1};
+function render(){
+  document.getElementById('nav').innerHTML='<div class="brand">Smart Expense<small>Quản lý chi tiêu</small></div>'+NAV.map(function(n){return '<button class="nav-i'+(ui.page===n[0]?' on':'')+'" data-act="nav" data-page="'+n[0]+'"><span class="ic">'+n[1]+'</span><span>'+n[2]+'</span></button>'}).join('');
+  var pages={'tong-quan':pageTong,'giao-dich':pageGiaoDich,'danh-muc':pageDanhMuc,'ngan-sach':pageNganSach,'bao-cao':pageBaoCao,'mat-khau':pageMatKhau,'cai-dat':pageCaiDat};
+  document.getElementById('view').innerHTML='<div class="top"><div><h1>'+TITLES[ui.page]+'</h1><div id="syncchip" class="'+(syncState.kind==='err'?'err':'note')+'">'+esc(syncText())+'</div></div>'+(NEEDS_MONTH[ui.page]?monthBar():'')+'</div>'+pages[ui.page]();
+}
+
+/* ---------- hộp thoại ---------- */
+function closeModal(){ui.modal=null;document.getElementById('modal').innerHTML=''}
+function openTx(id){
+  var t=id?db.transactions.filter(function(x){return x.id===id})[0]:null;
+  ui.modal={kind:'tx',id:t?t.id:null,draft:t?{type:t.type,amount:fmt(t.amount),date:t.date,cat:t.categoryId||'',title:t.title,note:t.note}:{type:'chi',amount:'',date:todayStr(),cat:'',title:'',note:''}};
+  renderModal();
+}
+function readTxForm(){
+  var f=document.getElementById('txform');if(!f)return ui.modal.draft;
+  var d=ui.modal.draft;
+  var E=f.elements;
+  return {type:d.type,amount:E['amount'].value,date:E['date'].value,cat:E['cat'].value,title:E['title'].value,note:E['note'].value,newcat:E['newcat']?E['newcat'].value:''};
+}
+function renderModal(){
+  var m=ui.modal,box=document.getElementById('modal');
+  if(!m){box.innerHTML='';return}
+  if(m.kind==='vault'||m.kind==='pin'||m.kind==='vjoin'){renderVaultModal();return}
+  if(m.kind==='tx'){
+    var d=m.draft,cur=db.categories.filter(function(c){return c.kind===d.type&&(!c.archived||c.id===d.cat)});
+    var opts='<option value="">— Chọn danh mục —</option>'+cur.map(function(c){return '<option value="'+esc(c.id)+'"'+(d.cat===c.id?' selected':'')+'>'+esc(c.name)+(c.archived?' (ẩn)':'')+'</option>'}).join('')+'<option value="__new__"'+(d.cat==='__new__'?' selected':'')+'>＋ Tạo danh mục mới…</option>';
+    box.innerHTML='<div class="modalbg" data-act="bg"><div class="modal" role="dialog" aria-modal="true"><h2>'+(m.id?'Sửa giao dịch':'Thêm giao dịch')+'</h2>'
+     +'<div class="seg"><button type="button" class="chi'+(d.type==='chi'?' on':'')+'" data-act="set-type" data-type="chi">Khoản chi</button><button type="button" class="thu'+(d.type==='thu'?' on':'')+'" data-act="set-type" data-type="thu">Khoản thu</button></div>'
+     +'<form id="txform" autocomplete="off"><div class="fld"><label>Số tiền (đ)</label><input name="amount" class="money-in" inputmode="numeric" placeholder="0" value="'+esc(d.amount)+'" required></div>'
+     +'<div class="fld"><label>Danh mục</label><select name="cat" id="f-cat">'+opts+'</select></div>'
+     +'<div class="fld'+(d.cat==='__new__'?'':' hidden')+'" id="newcatrow"><label>Tên danh mục mới</label><input name="newcat" maxlength="60" value="'+esc(d.newcat||'')+'"></div>'
+     +'<div class="fld"><label>Ngày</label><input type="date" name="date" value="'+esc(d.date)+'" required></div>'
+     +'<div class="fld"><label>Nội dung</label><input name="title" maxlength="120" placeholder="Ví dụ: Cơm trưa" value="'+esc(d.title)+'"></div>'
+     +'<div class="fld"><label>Ghi chú</label><input name="note" maxlength="500" value="'+esc(d.note)+'"></div>'
+     +'<div class="actions" style="justify-content:space-between"><div class="actions" style="margin:0"><button class="btn pri" type="submit">Lưu</button><button class="btn" type="button" data-act="close-modal">Huỷ</button></div>'+(m.id?'<button class="btn dng" type="button" data-act="del-tx">Xoá</button>':'')+'</div></form></div></div>';
+    var a=box.querySelector('input[name=amount]');if(a&&!m.id)a.focus();
+  }else if(m.kind==='cat'){
+    var c=catById(m.id);if(!c){closeModal();return}
+    box.innerHTML='<div class="modalbg" data-act="bg"><div class="modal" role="dialog" aria-modal="true"><h2>Sửa danh mục</h2><form id="catedit"><div class="fld"><label>Tên</label><input name="name" maxlength="60" value="'+esc(c.name)+'" required></div><div class="fld"><label>Màu</label><input type="color" name="color" value="'+c.color+'"></div><div class="actions"><button class="btn pri" type="submit">Lưu</button><button class="btn" type="button" data-act="close-modal">Huỷ</button></div></form></div></div>';
+  }
+}
+function submitTx(){
+  var m=ui.modal,d=readTxForm(),amt=parseMoney(d.amount);
+  if(!validAmt(amt)){toast('Số tiền phải là số nguyên từ 1 đ trở lên.');return}
+  if(!validDate(d.date)){toast('Ngày không hợp lệ.');return}
+  var cid=d.cat||null;
+  if(cid==='__new__'){
+    var nm=(d.newcat||'').trim();
+    if(!nm){toast('Hãy nhập tên danh mục mới.');return}
+    var ex=db.categories.filter(function(c){return c.kind===m.draft.type&&c.name.toLowerCase()===nm.toLowerCase()})[0];
+    if(ex){cid=ex.id;ex.archived=false;ex.updatedAt=Date.now()}
+    else{cid=uid();db.categories.push({id:cid,name:nm.slice(0,60),kind:m.draft.type,color:nextColor(),archived:false,updatedAt:Date.now()})}
+  }
+  if(!cid&&m.draft.type==='chi'){toast('Hãy chọn danh mục cho khoản chi.');return}
+  if(cid&&!catById(cid))cid=null;
+  var rec={type:m.draft.type,date:d.date,amount:amt,categoryId:cid,title:d.title.trim().slice(0,120),note:d.note.trim().slice(0,500),updatedAt:Date.now()};
+  if(m.id){
+    var t=db.transactions.filter(function(x){return x.id===m.id})[0];
+    if(t)Object.keys(rec).forEach(function(k){t[k]=rec[k]});
+  }else{rec.id=uid();rec.createdAt=Date.now();db.transactions.push(rec)}
+  save();closeModal();render();
+  toast(rec.date.slice(0,7)===ui.month?'Đã lưu':'Đã lưu vào '+monthLabel(rec.date.slice(0,7)));
+}
+
+/* ---------- xuất / nhập ---------- */
+function download(name,text,mime){
+  var blob=new Blob([text],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);a.remove()},1500);
+}
+function backupJson(){
+  db.settings.lastBackup=new Date().toISOString();save();
+  var payload={app:'smart-expense',exportedAt:db.settings.lastBackup,version:1,data:db};
+  download('smart-expense-sao-luu-'+todayStr()+'.json',JSON.stringify(payload,null,1),'application/json');
+  toast('Đã tạo tệp sao lưu');render();
+}
+async function encBackup(){
+  var pass=null;
+  if(!pass){
+    pass=prompt('Nhập mật khẩu mã hoá cho tệp sao lưu (tối thiểu 8 ký tự). Hãy nhớ kỹ: mất mật khẩu thì không mở lại được.');
+    if(pass===null)return;
+    if(pass.length<8){toast('Mật khẩu tối thiểu 8 ký tự.');return}
+  }
+  try{
+    var text=await encryptDb(db,pass),name='smart-expense-ma-hoa-'+todayStr()+'.json';
+    db.settings.lastBackup=new Date().toISOString();save();render();
+    var file=null;try{file=new File([text],name,{type:'application/json'})}catch(_){}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:name});toast('Đã mở bảng Chia sẻ: chọn Drive để lưu.');return}
+      catch(e){if(e&&e.name==='AbortError')return}
+    }
+    download(name,text,'application/json');toast('Đã tải tệp mã hoá. Hãy kéo tệp vào Google Drive.');
+  }catch(e){toast(syncMsg(e))}
+}
+/* Nếu tệp là bản sao lưu mã hoá thì giải mã (thử mật khẩu đồng bộ trước, rồi hỏi); trả về văn bản JSON thường, hoặc null nếu huỷ. */
+async function backupTextFrom(text){
+  var env;try{env=JSON.parse(text)}catch(e){return text}
+  if(!(env&&env.app==='smart-expense-sync'))return text;
+  var d=null;
+  try{
+    for(var i=0;i<3&&!d;i++){
+      var p=prompt(i?'Sai mật khẩu. Nhập lại mật khẩu của tệp sao lưu:':'Tệp này đã mã hoá. Nhập mật khẩu của tệp sao lưu:');
+      if(p===null)return null;
+      try{d=await decryptDb(text,p)}catch(e){if(!e||e.message!=='BADPASS')throw e}
+    }
+  }catch(e){toast(syncMsg(e));return null}
+  if(!d){toast('Sai mật khẩu.');return null}
+  return JSON.stringify(plainOf(d));
+}
+function restoreFrom(text){
+  var o;try{o=JSON.parse(text)}catch(e){toast('Tệp không đọc được (không phải JSON).');return}
+  var src=o&&o.app==='smart-expense'&&o.data?o.data:o,nd;
+  try{nd=sanitize(src)}catch(e){toast(e.message);return}
+  if(!confirm('Khôi phục sẽ THAY THẾ toàn bộ dữ liệu hiện tại bằng '+nd.transactions.length+' giao dịch, '+nd.categories.length+' danh mục trong tệp. Tiếp tục?'))return;
+  try{localStorage.setItem(KEY_PREV,JSON.stringify(db))}catch(e){}
+  var skipped=nd.skipped;delete nd.skipped;db=nd;save();applyTheme();render();
+  toast('Đã khôi phục'+(skipped?' (bỏ qua '+skipped+' dòng lỗi)':''));
+}
+
+/* ---------- gộp dữ liệu giữa các thiết bị ---------- */
+function mergeDb(a,b){
+  var out=blank(),st={added:0,updated:0,removed:0,cats:0};
+  /* danh mục của b trùng loại+tên với danh mục của a thì dùng id của a (tránh nhân đôi khi hai máy cùng tạo "Ăn uống") */
+  var aIds={},byName={},map={};
+  a.categories.forEach(function(c){aIds[c.id]=1;byName[c.kind+'|'+c.name.toLowerCase()]=c.id});
+  b.categories.forEach(function(c){if(!aIds[c.id]){var k=c.kind+'|'+c.name.toLowerCase();if(byName[k])map[c.id]=byName[k]}});
+  function rid(id){return id&&map[id]?map[id]:id}
+  var bc=b.categories.filter(function(c){return !map[c.id]});
+  var bt=b.transactions.map(function(t){var x=Object.assign({},t);x.categoryId=rid(t.categoryId);return x});
+  var bb={};
+  Object.keys(b.budgets).forEach(function(m){
+    var e=b.budgets[m],n={total:e.total,cats:{},stamp:{t:e.stamp.t,c:{}}};
+    Object.keys(e.cats).forEach(function(id){n.cats[rid(id)]=e.cats[id]});
+    Object.keys(e.stamp.c).forEach(function(id){var r=rid(id);n.stamp.c[r]=Math.max(n.stamp.c[r]||0,e.stamp.c[id])});
+    bb[m]=n;
+  });
+  var bd={tx:b.deleted.tx,cat:{}};
+  Object.keys(b.deleted.cat).forEach(function(id){if(!map[id])bd.cat[id]=b.deleted.cat[id]});
+  /* bản ghi xoá: lấy mốc muộn nhất */
+  [['tx',bd.tx],['cat',bd.cat]].forEach(function(p){
+    var m={};Object.keys(a.deleted[p[0]]).forEach(function(id){m[id]=a.deleted[p[0]][id]});
+    Object.keys(p[1]).forEach(function(id){m[id]=Math.max(m[id]||0,p[1][id])});
+    out.deleted[p[0]]=m;
+  });
+  function pick(la,lb){
+    var m={},order=[];
+    la.forEach(function(x){m[x.id]={x:x,fromB:false};order.push(x.id)});
+    lb.forEach(function(y){var e=m[y.id];if(!e){m[y.id]={x:y,fromB:true};order.push(y.id)}else if(y.updatedAt>e.x.updatedAt)m[y.id]={x:y,fromB:true}});
+    return {m:m,order:order};
+  }
+  var aTx={};a.transactions.forEach(function(x){aTx[x.id]=1});
+  var P=pick(a.transactions,bt);
+  P.order.forEach(function(id){
+    var e=P.m[id],ts=out.deleted.tx[id];
+    if(ts&&ts>=e.x.updatedAt){if(aTx[id])st.removed++;return}
+    out.transactions.push(e.x);
+    if(!aTx[id])st.added++;else if(e.fromB)st.updated++;
+  });
+  var used={};out.transactions.forEach(function(t){if(t.categoryId)used[t.categoryId]=1});
+  var aC={};a.categories.forEach(function(c){aC[c.id]=1});
+  var PC=pick(a.categories,bc);
+  PC.order.forEach(function(id){
+    var e=PC.m[id],ts=out.deleted.cat[id];
+    if(ts&&ts>=e.x.updatedAt&&!used[id])return;  /* danh mục còn giao dịch thì giữ lại */
+    out.categories.push(e.x);
+    if(!aC[id]||e.fromB)st.cats++;
+  });
+  var have={};out.categories.forEach(function(c){have[c.id]=1});
+  out.transactions.forEach(function(t){if(t.categoryId&&!have[t.categoryId])t.categoryId=null});
+  var ms={};Object.keys(a.budgets).forEach(function(k){ms[k]=1});Object.keys(bb).forEach(function(k){ms[k]=1});
+  var EMPTY=function(){return {total:null,cats:{},stamp:{t:0,c:{}}}};
+  Object.keys(ms).forEach(function(m){
+    var A=a.budgets[m]||EMPTY(),B=bb[m]||EMPTY(),e=EMPTY();
+    var src=B.stamp.t>A.stamp.t?B:(A.stamp.t>B.stamp.t?A:(A.total!=null?A:B));
+    e.total=src.total;e.stamp.t=Math.max(A.stamp.t,B.stamp.t);
+    var ids={};[A.cats,A.stamp.c,B.cats,B.stamp.c].forEach(function(o){Object.keys(o).forEach(function(id){ids[id]=1})});
+    Object.keys(ids).forEach(function(id){
+      var sa=A.stamp.c[id]||0,sb=B.stamp.c[id]||0,s2=sb>sa?B:(sa>sb?A:(A.cats[id]!=null?A:B));
+      if(have[id]&&s2.cats[id]!=null)e.cats[id]=s2.cats[id];
+      if(have[id])e.stamp.c[id]=Math.max(sa,sb);
+    });
+    out.budgets[m]=e;
+  });
+  out.settings=JSON.parse(JSON.stringify(a.settings));
+  return {db:out,stats:st};
+}
+function parseBackup(text){
+  var o;try{o=JSON.parse(text)}catch(e){throw new Error('Tệp không đọc được (không phải JSON).')}
+  return sanitize(o&&o.app==='smart-expense'&&o.data?o.data:o);
+}
+function mergeFrom(text){
+  var rm;try{rm=parseBackup(text)}catch(e){toast(e.message);return}
+  var res=mergeDb(db,rm);
+  try{localStorage.setItem(KEY_PREV,JSON.stringify(db))}catch(e){}
+  db=res.db;db.settings.lastSync=new Date().toISOString();save();applyTheme();render();
+  var s=res.stats;
+  toast('Đã gộp: +'+s.added+' mới, '+s.updated+' cập nhật, '+s.removed+' xoá'+(rm.skipped?' (bỏ qua '+rm.skipped+' dòng lỗi)':''));
+}
+function hasPrev(){try{return !!localStorage.getItem(KEY_PREV)}catch(e){return false}}
+
+/* ---------- xuất .xlsx (tự viết, không cần thư viện) ---------- */
+var CRC_T=null;
+function crc32(u8){
+  if(!CRC_T){CRC_T=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC_T[n]=c>>>0}}
+  var c2=0xFFFFFFFF;for(var i=0;i<u8.length;i++)c2=CRC_T[(c2^u8[i])&255]^(c2>>>8);
+  return (c2^0xFFFFFFFF)>>>0;
+}
+function zipStore(files){
+  var enc=new TextEncoder(),chunks=[],central=[],offset=0;
+  function u16(v){return [v&255,(v>>>8)&255]}
+  function u32(v){return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]}
+  files.forEach(function(f){
+    var name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data);
+    var lh=[].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0));
+    chunks.push(new Uint8Array(lh),name,data);
+    central.push({name:name,crc:crc,size:data.length,off:offset});
+    offset+=lh.length+name.length+data.length;
+  });
+  var cdStart=offset;
+  central.forEach(function(c){
+    var h=[].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(c.crc),u32(c.size),u32(c.size),u16(c.name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(c.off));
+    chunks.push(new Uint8Array(h),c.name);offset+=h.length+c.name.length;
+  });
+  var end=[].concat(u32(0x06054b50),u16(0),u16(0),u16(central.length),u16(central.length),u32(offset-cdStart),u32(cdStart),u16(0));
+  chunks.push(new Uint8Array(end));offset+=end.length;
+  var out=new Uint8Array(offset),pos=0;
+  chunks.forEach(function(c){out.set(c,pos);pos+=c.length});
+  return out;
+}
+function xe(s){return String(s==null?'':s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function sheetXml(rows,widths,freeze){
+  var x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+  if(freeze)x+='<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>';
+  x+='<cols>'+widths.map(function(w,i){return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'}).join('')+'</cols><sheetData>';
+  rows.forEach(function(r,ri){
+    x+='<row r="'+(ri+1)+'">';
+    r.forEach(function(c,ci){
+      if(c==null||c==='')return;
+      if(typeof c!=='object')c={v:c};
+      var ref=String.fromCharCode(65+ci)+(ri+1),sa=c.s?' s="'+c.s+'"':'';
+      if(c.f!=null)x+='<c r="'+ref+'"'+sa+'><f>'+xe(c.f)+'</f><v>'+c.v+'</v></c>';
+      else if(typeof c.v==='number')x+='<c r="'+ref+'"'+sa+'><v>'+c.v+'</v></c>';
+      else x+='<c r="'+ref+'"'+sa+' t="inlineStr"><is><t xml:space="preserve">'+xe(c.v)+'</t></is></c>';
+    });
+    x+='</row>';
+  });
+  return x+'</sheetData></worksheet>';
+}
+var XLSX_STYLES='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EEFF"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+function buildXlsx(scope){
+  var all=scope==='all';
+  var list=(all?db.transactions:monthTx(ui.month)).slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.createdAt-b.createdAt});
+  var H=function(t){return {v:t,s:1}};
+  /* 1. Giao dịch */
+  var r1=[[H('Ngày'),H('Loại'),H('Danh mục'),H('Số tiền (VND)'),H('Nội dung'),H('Ghi chú')]],thu=0,chi=0;
+  list.forEach(function(t){
+    var y=+t.date.slice(0,4),mo=+t.date.slice(5,7),d=+t.date.slice(8,10);
+    r1.push([{v:(Date.UTC(y,mo-1,d)-Date.UTC(1899,11,30))/864e5,s:3},t.type==='thu'?'Thu':'Chi',catName(t.categoryId),{v:t.amount,s:2},t.title,t.note]);
+    if(t.type==='thu')thu+=t.amount;else chi+=t.amount;
+  });
+  var n=list.length+1;
+  r1.push([]);
+  r1.push([{v:'Tổng thu',s:5},null,null,{f:'SUMIF(B2:B'+n+',"Thu",D2:D'+n+')',v:thu,s:4}]);
+  r1.push([{v:'Tổng chi',s:5},null,null,{f:'SUMIF(B2:B'+n+',"Chi",D2:D'+n+')',v:chi,s:4}]);
+  /* 2. Theo danh mục (trong phạm vi đã chọn) */
+  var agg={};
+  list.forEach(function(t){var k=t.type+'|'+(t.categoryId||'');var e=agg[k]||(agg[k]={type:t.type,id:t.categoryId,n:0,sum:0});e.n++;e.sum+=t.amount});
+  var arr=Object.keys(agg).map(function(k){return agg[k]}).sort(function(a,b){return a.type===b.type?b.sum-a.sum:(a.type==='chi'?-1:1)});
+  var bud=budgetOf(ui.month);
+  var r2=[[H('Loại'),H('Danh mục'),H('Số giao dịch'),H('Tổng tiền (VND)')].concat(all?[]:[H('Hạn mức (VND)')])];
+  arr.forEach(function(e){
+    var row=[e.type==='thu'?'Thu':'Chi',catName(e.id),e.n,{v:e.sum,s:2}];
+    if(!all)row.push(e.type==='chi'&&e.id&&bud.cats[e.id]!=null?{v:bud.cats[e.id],s:2}:null);
+    r2.push(row);
+  });
+  /* 3. Theo tháng (toàn bộ dữ liệu) */
+  var mm={};
+  db.transactions.forEach(function(t){var k=t.date.slice(0,7);var e=mm[k]||(mm[k]={thu:0,chi:0});e[t.type]+=t.amount});
+  var r3=[[H('Tháng'),H('Thu (VND)'),H('Chi (VND)'),H('Chênh lệch'),H('Ngân sách tháng'),H('Còn lại')]];
+  Object.keys(mm).sort().forEach(function(k,i){
+    var r=i+2,b=db.budgets[k],bt=b&&b.total!=null?b.total:null;
+    r3.push([k.slice(5)+'/'+k.slice(0,4),{v:mm[k].thu,s:2},{v:mm[k].chi,s:2},{f:'B'+r+'-C'+r,v:mm[k].thu-mm[k].chi,s:2},bt==null?null:{v:bt,s:2},bt==null?null:{f:'E'+r+'-C'+r,v:bt-mm[k].chi,s:2}]);
+  });
+  var names=['Giao dịch','Theo danh mục','Theo tháng'];
+  var sheets=[sheetXml(r1,[12,8,22,16,34,34],true),sheetXml(r2,[8,24,14,18,18],true),sheetXml(r3,[12,16,16,16,18,16],true)];
+  var NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',R='xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"',HD='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  var files=[
+    {name:'[Content_Types].xml',data:HD+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+names.map(function(_,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'}).join('')+'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+    {name:'_rels/.rels',data:HD+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:'xl/workbook.xml',data:HD+'<workbook '+NS+' '+R+'><sheets>'+names.map(function(nm,i){return '<sheet name="'+xe(nm)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'}).join('')+'</sheets></workbook>'},
+    {name:'xl/_rels/workbook.xml.rels',data:HD+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+names.map(function(_,i){return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'}).join('')+'<Relationship Id="rId'+(names.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:'xl/styles.xml',data:XLSX_STYLES}
+  ];
+  sheets.forEach(function(x,i){files.push({name:'xl/worksheets/sheet'+(i+1)+'.xml',data:x})});
+  return zipStore(files);
+}
+
+/* ---------- mã hoá tệp sao lưu (AES-GCM, khoá sinh từ mật khẩu bằng PBKDF2) ---------- */
+var PBKDF_ITER=200000;
+var syncState={busy:false,again:false,kind:'idle',msg:'',at:null},syncTimer=null,quietSave=false;
+function b64e(u8){var s='',i,CH=0x8000;for(i=0;i<u8.length;i+=CH)s+=String.fromCharCode.apply(null,u8.subarray(i,i+CH));return btoa(s)}
+function b64d(str){var s=atob(String(str).replace(/\s/g,'')),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+function byId(a,b){return a.id<b.id?-1:a.id>b.id?1:0}
+function stable(v){
+  if(Array.isArray(v))return '['+v.map(stable).join(',')+']';
+  if(v&&typeof v==='object')return '{'+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+':'+stable(v[k])}).join(',')+'}';
+  return JSON.stringify(v);
+}
+function dataSig(d){return stable({c:d.categories.slice().sort(byId),t:d.transactions.slice().sort(byId),b:d.budgets,d:d.deleted})}
+function plainOf(d){return {version:1,categories:d.categories,transactions:d.transactions,budgets:d.budgets,deleted:d.deleted}}
+function needCrypto(){if(!(window.crypto&&crypto.subtle))throw new Error('NOCRYPTO')}
+async function deriveKey(pass,salt,iter){
+  var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encryptDb(d,pass){
+  needCrypto();
+  var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  var key=await deriveKey(pass,salt,PBKDF_ITER);
+  var ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(JSON.stringify(plainOf(d)))));
+  return JSON.stringify({app:'smart-expense-sync',v:1,kdf:'PBKDF2-SHA256',iter:PBKDF_ITER,salt:b64e(salt),iv:b64e(iv),data:b64e(ct)});
+}
+async function decryptDb(text,pass){
+  needCrypto();
+  var env;try{env=JSON.parse(text)}catch(e){throw new Error('BADFILE')}
+  if(!env||env.app!=='smart-expense-sync'||env.v!==1||typeof env.salt!=='string'||typeof env.iv!=='string'||typeof env.data!=='string')throw new Error('BADFILE');
+  var iter=Number(env.iter);if(!(iter>=100000&&iter<=2000000))throw new Error('BADFILE');
+  var key=await deriveKey(pass,b64d(env.salt),iter),plain;
+  try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(env.iv)},key,b64d(env.data))}catch(e){throw new Error('BADPASS')}
+  return sanitize(JSON.parse(new TextDecoder().decode(plain)));
+}
+
+/* ---------- đồng bộ Google Drive (vùng riêng appDataFolder, chỉ quyền drive.appdata) ---------- */
+var APP_VER='09/12/2026 · bản chia sẻ 1.2 (thử két mật khẩu + đồng bộ)';
+var CLIENT_ID='402413474301-f1oqu21k2qiqib4htk5aoect6i08r80r.apps.googleusercontent.com';
+var SCOPE='https://www.googleapis.com/auth/drive.appdata';
+var DRIVE_FILE='smart-expense.json';
+/* Token truy cập CHỈ nằm trong biến này (bộ nhớ trang), không bao giờ ghi vào localStorage/sessionStorage/cookie. */
+var drive={token:null,exp:0,client:null,gsi:null,expTimer:null};
+function hasToken(){return !!drive.token&&Date.now()<drive.exp}
+function wasOn(){try{return localStorage.getItem(KEY_ON)==='1'}catch(e){return false}}
+function loadGsi(){
+  if(drive.gsi||typeof document==='undefined')return;
+  drive.gsi='loading';
+  var s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
+  s.onload=function(){drive.gsi='ready'};
+  s.onerror=function(){drive.gsi=null};   /* cho phép thử nạp lại ở lần bấm sau */
+  document.head.appendChild(s);
+}
+function getClient(){
+  if(drive.client)return drive.client;
+  if(!(window.google&&google.accounts&&google.accounts.oauth2))return null;
+  drive.client=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,callback:onToken,error_callback:onTokErr});
+  return drive.client;
+}
+function onToken(resp){
+  if(!resp||resp.error||!resp.access_token){setSync('err',syncMsg(new Error(resp&&resp.error==='access_denied'?'DENIED':'LOGIN')));return}
+  try{if(google.accounts.oauth2.hasGrantedAllScopes&&!google.accounts.oauth2.hasGrantedAllScopes(resp,SCOPE)){setSync('err',syncMsg(new Error('DENIED')));return}}catch(e){}
+  drive.token=resp.access_token;
+  drive.exp=Date.now()+(Number(resp.expires_in)||3600)*1000-60000;
+  clearTimeout(drive.expTimer);drive.expTimer=setTimeout(function(){updateSyncUi()},Math.max(1000,drive.exp-Date.now()+500));
+  try{localStorage.setItem(KEY_ON,'1')}catch(e){}
+  syncState.kind='idle';
+  syncNow(true);
+  vaultSyncSoon(1500);
+}
+function onTokErr(err){
+  var t=err&&err.type;
+  setSync('err',syncMsg(new Error(t==='popup_failed_to_open'?'POPUP':t==='popup_closed'?'CLOSED':'LOGIN')));
+}
+/* Chỉ được gọi trực tiếp từ thao tác bấm của người dùng: requestAccessToken mở cửa sổ đăng nhập. */
+function driveGo(){
+  if(hasToken()){syncNow(true);return}
+  var cl=getClient();
+  if(!cl){loadGsi();setSync('err',syncMsg(new Error(typeof navigator!=='undefined'&&navigator.onLine===false?'OFFLINE':'NOGSI')));return}
+  try{cl.requestAccessToken()}catch(e){setSync('err',syncMsg(new Error('POPUP')))}
+}
+function driveOff(){
+  var t=drive.token;
+  drive.token=null;drive.exp=0;clearTimeout(drive.expTimer);
+  try{if(t&&window.google&&google.accounts.oauth2.revoke)google.accounts.oauth2.revoke(t,function(){})}catch(e){}
+  try{localStorage.removeItem(KEY_ON)}catch(e){}
+  syncState.kind='idle';syncState.msg='';syncState.at=null;
+}
+async function dfetch(url,opt){
+  opt=opt||{};opt.headers=Object.assign({'Authorization':'Bearer '+drive.token},opt.headers||{});
+  var r=await fetch(url,opt);
+  if(r.status===401){drive.token=null;drive.exp=0;throw new Error('AUTH')}
+  if(r.status===403)throw new Error('FORBIDDEN');
+  if(!r.ok)throw new Error('HTTP'+r.status);
+  return r;
+}
+var DRIVE_API='https://www.googleapis.com/drive/v3/files',DRIVE_UP='https://www.googleapis.com/upload/drive/v3/files';
+/* Trả về {id,text} nếu đã có tệp, null nếu chưa có. Mọi lỗi mạng/HTTP đều ném lỗi (không coi là "chưa có tệp"). */
+async function driveGet(name){
+  var q=encodeURIComponent("name='"+(name||DRIVE_FILE)+"' and trashed=false");
+  var lr=await dfetch(DRIVE_API+'?spaces=appDataFolder&q='+q+'&fields='+encodeURIComponent('files(id,modifiedTime)')+'&orderBy='+encodeURIComponent('modifiedTime desc')+'&pageSize=10');
+  var lj;try{lj=await lr.json()}catch(e){throw new Error('BADREMOTE')}
+  if(!lj||!Array.isArray(lj.files))throw new Error('BADREMOTE');
+  if(!lj.files.length)return null;
+  var id=lj.files[0].id;
+  var gr=await dfetch(DRIVE_API+'/'+encodeURIComponent(id)+'?alt=media');
+  return {id:id,text:await gr.text()};
+}
+async function drivePut(id,text,name){
+  if(id){
+    await dfetch(DRIVE_UP+'/'+encodeURIComponent(id)+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:text});
+    return id;
+  }
+  var bd='se'+Date.now().toString(36)+Math.random().toString(36).slice(2);
+  var body='--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name:name||DRIVE_FILE,parents:['appDataFolder']})+'\r\n--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+text+'\r\n--'+bd+'--';
+  var r=await dfetch(DRIVE_UP+'?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:body});
+  var j=await r.json();return j&&j.id;
+}
+/* Đọc bản từ xa: chỉ chấp nhận khi parse + kiểm tra hợp lệ thành công; ngược lại ném BADREMOTE (không động tới dữ liệu máy, không ghi lên Drive). */
+function parseRemote(text){
+  var o;try{o=JSON.parse(text)}catch(e){throw new Error('BADREMOTE')}
+  if(!o||typeof o!=='object'||Array.isArray(o)||!Array.isArray(o.transactions)||!Array.isArray(o.categories))throw new Error('BADREMOTE');
+  try{var d=sanitize(o);delete d.skipped;return d}catch(e){throw new Error('BADREMOTE')}
+}
+function syncMsg(e){
+  var m=e&&e.message;
+  var T={AUTH:'Phiên đăng nhập Google đã hết hạn. Chạm nút “Chạm để đồng bộ tiếp” để đăng nhập lại.',
+    FORBIDDEN:'Google từ chối yêu cầu (thiếu quyền hoặc quá nhiều yêu cầu). Đợi vài phút rồi bấm đồng bộ lại; nếu vẫn lỗi, ngắt kết nối rồi đăng nhập lại và nhớ tích đồng ý mọi quyền.',
+    POPUP:'Trình duyệt đã chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên (popup) cho trang này rồi bấm lại.',
+    CLOSED:'Bạn đã đóng cửa sổ đăng nhập. Bấm lại nút và chọn tài khoản Google để tiếp tục.',
+    DENIED:'Bạn chưa cấp quyền cần thiết. Bấm lại và tích đồng ý quyền lưu dữ liệu của ứng dụng trong Drive.',
+    LOGIN:'Đăng nhập Google chưa thành công. Bấm lại nút để thử lại.',
+    OFFLINE:'Không có mạng. Kiểm tra Wi-Fi/4G rồi bấm đồng bộ lại.',
+    NOGSI:'Chưa tải được dịch vụ đăng nhập của Google (mất mạng hoặc bị chặn). Kiểm tra mạng rồi bấm lại.',
+    BADREMOTE:'Tệp trên Google Drive bị hỏng nên app KHÔNG ghi đè nó; dữ liệu trên máy vẫn nguyên vẹn. Hãy sao lưu JSON ngay rồi liên hệ người hỗ trợ.',
+    BADPASS:'Sai mật khẩu (hoặc tệp sao lưu bị hỏng).',
+    BADFILE:'Tệp này không phải dữ liệu Smart Expense.',
+    NOCRYPTO:'Trình duyệt không bật mã hoá ở chế độ này. Hãy mở app bằng địa chỉ https.'};
+  if(T[m])return T[m];
+  if(e&&e.name==='TypeError')return 'Không kết nối được tới Google (mất mạng hoặc bị chặn). Kiểm tra mạng rồi bấm đồng bộ lại.';
+  return 'Lỗi đồng bộ: '+(m||e)+'. Bấm đồng bộ lại sau ít phút.';
+}
+function syncText(){
+  if(!wasOn())return '';
+  if(syncState.kind==='busy')return '☁️ Đang đồng bộ…';
+  if(syncState.kind==='err')return '⚠️ '+syncState.msg;
+  if(!hasToken())return '☁️ Cần chạm để tiếp tục';
+  var at=syncState.at||(db.settings.lastSync?Date.parse(db.settings.lastSync):null);
+  return at?'☁️ Đã đồng bộ lúc '+new Date(at).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):'☁️ Chưa đồng bộ';
+}
+function driveBtnLabel(){return !wasOn()?'Đăng nhập Google và đồng bộ':(hasToken()?'🔄 Đồng bộ ngay':'Chạm để đồng bộ tiếp')}
+function updateSyncUi(){
+  var t=syncText(),a=document.getElementById('syncchip'),b=document.getElementById('syncstatus'),k=document.getElementById('drivebtn'),cls=syncState.kind==='err'?'err':'note';
+  if(a){a.textContent=t;a.className=cls}
+  if(b){b.textContent=wasOn()?t:'☁️ Chưa đăng nhập Google';b.className=cls}
+  if(k)k.textContent=driveBtnLabel();
+}
+function setSync(kind,msg){syncState.kind=kind;syncState.msg=msg;if(kind==='ok')syncState.at=Date.now();updateSyncUi()}
+function isEditing(){var a=document.activeElement,v=document.getElementById('view');return !!(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&v&&v.contains(a))}
+/* Đồng bộ nền chỉ chạy khi còn token hợp lệ; không bao giờ tự mở cửa sổ đăng nhập, không tự thử lại khi lỗi. */
+function scheduleSync(ms){if(!hasToken())return;clearTimeout(syncTimer);syncTimer=setTimeout(function(){syncNow(false)},ms==null?4000:ms)}
+async function syncNow(manual){
+  if(!hasToken()){updateSyncUi();return}
+  if(syncState.busy){syncState.again=true;return}
+  if(typeof navigator!=='undefined'&&navigator.onLine===false){setSync('err',syncMsg(new Error('OFFLINE')));return}
+  syncState.busy=true;setSync('busy','');
+  var changed=false,pushed=false,failed=false;
+  try{
+    var remote=await driveGet(),rm=null;
+    if(remote)rm=parseRemote(remote.text);          /* lỗi → ném BADREMOTE, chưa đụng dữ liệu máy */
+    var before=dataSig(db);
+    /* Trước lần gộp đầu tiên: giữ 1 bản sao dữ liệu máy (không ghi đè nếu đã có). */
+    try{if(localStorage.getItem(KEY_PRE)==null)localStorage.setItem(KEY_PRE,JSON.stringify(db))}catch(e){}
+    if(rm)db=mergeDb(db,rm).db;
+    var after=dataSig(db);
+    if(after!==before){changed=true;quietSave=true;try{save()}finally{quietSave=false}}
+    if(!(rm&&dataSig(rm)===after)){await drivePut(remote?remote.id:null,JSON.stringify(plainOf(db)));pushed=true}
+    db.settings.lastSync=new Date().toISOString();
+    quietSave=true;try{save()}finally{quietSave=false}
+    setSync('ok','');
+    if(changed&&!isEditing())render();
+    if(manual)toast(changed?'Đã cập nhật dữ liệu từ thiết bị khác':(pushed?'Đã đồng bộ':'Đã đồng bộ (không có thay đổi)'));
+  }catch(e){failed=true;setSync('err',syncMsg(e));if(manual)toast(syncMsg(e))}
+  finally{syncState.busy=false;if(syncState.again){syncState.again=false;if(!failed)scheduleSync(1500)}}
+}
+var APP_NOTE='Đồng bộ dùng tệp <code>smart-expense.json</code> trong vùng dữ liệu riêng của ứng dụng trong Google Drive của bạn (bạn không thấy tệp này trong danh sách Drive thường). Tệp lưu dạng thường, không mã hoá; chỉ tài khoản Google của bạn truy cập được.';
+function syncCardHtml(){
+  var on=wasOn();
+  return '<div class="card"><h2>☁️ Đồng bộ với Google Drive</h2><p class="note">Giúp điện thoại và máy tính dùng chung một dữ liệu. App chỉ xin quyền vùng riêng của ứng dụng, không xem được tệp nào khác trong Drive của bạn. Sau khi đăng nhập, app tự đồng bộ khi mở và sau mỗi thay đổi; khoảng mỗi giờ Google yêu cầu chạm một lần để tiếp tục.</p>'
+   +'<p id="syncstatus" class="'+(syncState.kind==='err'?'err':'note')+'">'+esc(on?syncText():'☁️ Chưa đăng nhập Google')+'</p>'
+   +'<div class="actions"><button class="btn pri" id="drivebtn" data-act="drive-go">'+esc(driveBtnLabel())+'</button>'+(on?'<button class="btn dng" data-act="drive-off">Ngắt kết nối</button>':'')+'</div>'
+   +'<p class="note">'+APP_NOTE+'</p><p class="note" id="appver">Phiên bản app: '+APP_VER+'</p></div>';
+}
+
+/* ---------- két mật khẩu (thẻ 🔐): kho mã hoá riêng, khoá sinh từ PIN; tách hẳn dữ liệu chi tiêu ---------- */
+var VKEY='seShare.vault',VAULT_ITER=300000,DEFAULT_PIN='123456',VAULT_IDLE=5*60*1000;
+var vault={env:null,data:null,key:null,salt:null,iter:VAULT_ITER,pinSet:false,loaded:false,loading:null,bad:false,fails:0,until:0,timer:null,q:''};
+function vaultBlank(){return {v:1,entries:[],deleted:{}}}
+function vaultClean(o){
+  var out=vaultBlank();if(!o||typeof o!=='object')return out;
+  (Array.isArray(o.entries)?o.entries:[]).forEach(function(e){
+    if(!e||typeof e!=='object'||typeof e.id!=='string'||!e.id)return;
+    out.entries.push({id:e.id.slice(0,40),site:String(e.site||'').slice(0,120),user:String(e.user||'').slice(0,200),pass:String(e.pass||'').slice(0,500),note:String(e.note||'').slice(0,1000),createdAt:stamp(e.createdAt),updatedAt:stamp(e.updatedAt)});
+  });
+  if(o.deleted&&typeof o.deleted==='object')Object.keys(o.deleted).forEach(function(k){var t=stamp(o.deleted[k]);if(t)out.deleted[k]=t});
+  return out;
+}
+function vaultLocked(){return !vault.key||!vault.data}
+async function vaultWrite(){
+  if(vaultLocked())return;
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},vault.key,new TextEncoder().encode(JSON.stringify(vault.data))));
+  var env={app:'smart-expense-vault',v:1,kdf:'PBKDF2-SHA256',iter:vault.iter,salt:b64e(vault.salt),iv:b64e(iv),data:b64e(ct),pinSet:!!vault.pinSet};
+  localStorage.setItem(VKEY,JSON.stringify(env));vault.env=env;
+}
+var vaultQ=Promise.resolve();
+function vaultSave(){vaultQ=vaultQ.then(vaultWrite).catch(function(e){toast('Không lưu được két mật khẩu. Hãy thử lại.')});return vaultQ}
+async function vaultOpenWith(pin){
+  var env=vault.env,salt=b64d(env.salt),key=await deriveKey(pin,salt,Number(env.iter));
+  var plain;try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(env.iv)},key,b64d(env.data))}catch(e){throw new Error('BADPIN')}
+  vault.data=vaultClean(JSON.parse(new TextDecoder().decode(plain)));vault.key=key;vault.salt=salt;vault.iter=Number(env.iter);vault.pinSet=!!env.pinSet;
+}
+function vaultInit(){
+  if(vault.loaded)return Promise.resolve();
+  if(vault.loading)return vault.loading;
+  vault.loading=(async function(){
+    try{
+      needCrypto();
+      var raw=null;try{raw=localStorage.getItem(VKEY)}catch(e){}
+      if(raw){
+        var env=null;try{env=JSON.parse(raw)}catch(e){}
+        var ok=env&&env.app==='smart-expense-vault'&&env.v===1&&typeof env.salt==='string'&&typeof env.iv==='string'&&typeof env.data==='string'&&Number(env.iter)>=100000&&Number(env.iter)<=2000000;
+        if(!ok){vault.bad=true;vault.loaded=true;return}   /* kho hỏng: tuyệt đối không ghi đè */
+        vault.env=env;vault.pinSet=!!env.pinSet;
+        if(!env.pinSet){try{await vaultOpenWith(DEFAULT_PIN)}catch(e){vault.bad=true}}
+      }else{
+        vault.salt=crypto.getRandomValues(new Uint8Array(16));vault.iter=VAULT_ITER;vault.pinSet=false;
+        vault.key=await deriveKey(DEFAULT_PIN,vault.salt,vault.iter);vault.data=vaultBlank();
+        await vaultWrite();
+      }
+      vault.loaded=true;
+    }catch(e){vault.bad=true;vault.loaded=true}
+    finally{vault.loading=null}
+  })();
+  return vault.loading;
+}
+function vaultLock(){vault.data=null;vault.key=null;clearTimeout(vault.timer);vault.timer=null;if(ui.modal&&(ui.modal.kind==='vault'||ui.modal.kind==='pin'||ui.modal.kind==='vjoin'))closeModal();if(ui.page==='mat-khau')render()}
+function vaultTouch(){
+  if(vaultLocked()||!vault.pinSet)return;
+  clearTimeout(vault.timer);vault.timer=setTimeout(function(){vaultLock();toast('Két mật khẩu đã tự khoá.')},VAULT_IDLE);
+}
+function vaultValidPin(p){return /^[A-Za-z0-9]{6,12}$/.test(p)}
+async function vaultUnlock(pin){
+  var now=Date.now();
+  if(vault.until>now){toast('Nhập sai nhiều lần. Hãy chờ '+Math.ceil((vault.until-now)/1000)+' giây.');return false}
+  try{await vaultOpenWith(pin)}
+  catch(e){vault.fails++;if(vault.fails>=5){vault.until=Date.now()+30000;vault.fails=0}toast('Sai PIN.');return false}
+  vault.fails=0;vaultTouch();return true;
+}
+async function vaultChangePin(oldPin,newPin){
+  if(vault.pinSet){
+    try{var k=await deriveKey(oldPin,vault.salt,vault.iter);var chk=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(vault.env.iv)},k,b64d(vault.env.data));if(!chk)throw 0}
+    catch(e){throw new Error('BADPIN')}
+  }
+  var salt=crypto.getRandomValues(new Uint8Array(16)),key=await deriveKey(newPin,salt,VAULT_ITER);
+  var prev={salt:vault.salt,key:vault.key,iter:vault.iter,pinSet:vault.pinSet,env:vault.env};
+  vault.salt=salt;vault.key=key;vault.iter=VAULT_ITER;vault.pinSet=true;
+  try{await vaultQ;await vaultWrite()}catch(e){vault.salt=prev.salt;vault.key=prev.key;vault.iter=prev.iter;vault.pinSet=prev.pinSet;vault.env=prev.env;throw e}
+}
+function vaultList(){
+  var q=vault.q.trim().toLowerCase(),l=vault.data.entries.slice().sort(function(a,b){return (a.site||'').toLowerCase()<(b.site||'').toLowerCase()?-1:1});
+  return q?l.filter(function(e){return (e.site+' '+e.user).toLowerCase().indexOf(q)>=0}):l;
+}
+function vaultRows(){
+  var l=vaultList();
+  if(!l.length)return '<div class="empty">'+(vault.q?'Không tìm thấy.':'Chưa có mật khẩu nào. Bấm “＋ Thêm mật khẩu”.')+'</div>';
+  return l.map(function(e){return '<div class="row" data-act="v-edit" data-id="'+esc(e.id)+'"><span class="dot" style="background:#7c3aed"></span><div class="mid"><div class="t">'+esc(e.site||'(chưa đặt tên)')+'</div><div class="s">'+esc(e.user)+'</div></div></div>'}).join('');
+}
+function pageMatKhau(){
+  if(!vault.loaded){vaultInit().then(function(){if(ui.page==='mat-khau')render()});return '<div class="card"><p class="note">Đang mở két mật khẩu…</p></div>'}
+  if(vault.bad)return '<div class="card"><h2>Két không đọc được</h2><p class="note">Dữ liệu két trên máy này bị hỏng hoặc không đúng định dạng. App <b>không tự ghi đè</b> để tránh mất dữ liệu. Nếu chắc chắn muốn bắt đầu lại, bấm nút dưới (xoá két trên máy này).</p><div class="actions"><button class="btn dng" data-act="v-reset">Xoá két và tạo mới</button></div></div>';
+  if(vaultLocked())return '<div class="card"><h2>🔒 Két đang khoá</h2><form id="vunlock" autocomplete="off"><div class="fld"><label>Nhập PIN của bạn</label><input name="pin" type="password" maxlength="12" autocomplete="off" autocapitalize="off" required></div><div class="actions"><button class="btn pri" type="submit">Mở khoá</button></div></form><p class="note">Quên PIN thì không khôi phục được két. Bạn có thể xoá két và tạo lại.</p><div class="actions"><button class="btn dng sm" data-act="v-reset">Quên PIN – xoá két</button></div></div>';
+  var h='';
+  if(!vault.pinSet)h+='<div class="banner red" data-act="v-pin" style="cursor:pointer">⚠️ Đang dùng PIN mặc định <b>'+DEFAULT_PIN+'</b> (ai cũng biết). Bấm để đặt PIN riêng.</div>';
+  h+='<div class="card"><div class="actions" style="margin:0 0 10px"><button class="btn pri" data-act="v-add">＋ Thêm mật khẩu</button><button class="btn" data-act="v-lock">🔒 Khoá ngay</button><button class="btn" data-act="v-pin">🔑 Đổi PIN</button></div><div class="fld"><input data-bind="vq" placeholder="Tìm theo tên trang/ứng dụng hoặc tài khoản" value="'+esc(vault.q)+'"></div><div id="vlist">'+vaultRows()+'</div></div>';
+  h+='<div class="card" id="vsynccard">'+vaultSyncInner()+'</div>';
+  h+='<div class="card"><p class="note">Mật khẩu được <b>mã hoá bằng PIN</b> (AES-256) trước khi lưu trên máy. Két tự khoá sau 5 phút không dùng (khi đã đặt PIN riêng). Quên PIN đã đặt thì không khôi phục được.</p></div>';
+  return h;
+}
+function renderVaultModal(){
+  var m=ui.modal,box=document.getElementById('modal');
+  if(m.kind==='vault'){
+    var e=m.id?vault.data.entries.filter(function(x){return x.id===m.id})[0]:null;if(m.id&&!e){closeModal();return}
+    e=e||{site:'',user:'',pass:'',note:''};
+    box.innerHTML='<div class="modalbg" data-act="bg"><div class="modal" role="dialog" aria-modal="true"><h2>'+(m.id?'Sửa mật khẩu':'Thêm mật khẩu')+'</h2><form id="vform" autocomplete="off"><div class="fld"><label>Trang / ứng dụng</label><input name="site" maxlength="120" value="'+esc(e.site)+'" required></div><div class="fld"><label>Tài khoản</label><input name="user" maxlength="200" autocapitalize="off" value="'+esc(e.user)+'"></div><div class="fld"><label>Mật khẩu</label><div class="inline"><input name="pass" id="vpass" type="password" maxlength="500" autocapitalize="off" value="'+esc(e.pass)+'"><button class="btn sm" type="button" data-act="v-show">Hiện</button><button class="btn sm" type="button" data-act="v-copy">Chép</button><button class="btn sm" type="button" data-act="v-gen">Tạo</button></div></div><div class="fld"><label>Ghi chú</label><input name="note" maxlength="1000" value="'+esc(e.note)+'"></div><div class="actions" style="justify-content:space-between"><div class="actions" style="margin:0"><button class="btn pri" type="submit">Lưu</button><button class="btn" type="button" data-act="close-modal">Huỷ</button></div>'+(m.id?'<button class="btn dng" type="button" data-act="v-del">Xoá</button>':'')+'</div></form></div></div>';
+  }else if(m.kind==='vjoin'){
+    box.innerHTML='<div class="modalbg" data-act="bg"><div class="modal" role="dialog" aria-modal="true"><h2>Kết nối két từ Drive</h2><form id="vjoin" autocomplete="off"><div class="fld"><label>Nhập PIN của két đã lưu trên Drive</label><input name="pin" type="password" maxlength="12" autocomplete="off" autocapitalize="off" required></div><p class="note">Mật khẩu đang có trên máy này (nếu có) sẽ được gộp vào két đó. Từ lúc này máy dùng PIN của két trên Drive.</p><div class="actions"><button class="btn pri" type="submit">Kết nối</button><button class="btn" type="button" data-act="close-modal">Huỷ</button></div></form></div></div>';
+  }else if(m.kind==='pin'){
+    box.innerHTML='<div class="modalbg" data-act="bg"><div class="modal" role="dialog" aria-modal="true"><h2>Đặt PIN riêng</h2><form id="vpin" autocomplete="off">'+(vault.pinSet?'<div class="fld"><label>PIN hiện tại</label><input name="old" type="password" maxlength="12" autocomplete="off" required></div>':'')+'<div class="fld"><label>PIN mới (6–12 ký tự, chữ hoặc số)</label><input name="p1" type="password" maxlength="12" autocomplete="off" autocapitalize="off" required></div><div class="fld"><label>Nhập lại PIN mới</label><input name="p2" type="password" maxlength="12" autocomplete="off" autocapitalize="off" required></div><p class="note">Chỉ cần 6 số là được, nhưng PIN có cả chữ và số sẽ khó đoán hơn. Quên PIN thì không khôi phục được.</p><div class="actions"><button class="btn pri" type="submit">Lưu PIN</button><button class="btn" type="button" data-act="close-modal">Huỷ</button></div></form></div></div>';
+  }
+}
+function vaultGenPass(){
+  var cs='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',a=crypto.getRandomValues(new Uint32Array(14)),s='';
+  for(var i=0;i<a.length;i++)s+=cs[a[i]%cs.length];return s;
+}
+document.addEventListener('click',function(e){
+  if(!vault.pinSet||vaultLocked())return;vaultTouch();
+},true);
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var act=el.getAttribute('data-act');
+  if(act==='nav'&&el.getAttribute('data-page')==='mat-khau'){vaultSyncSoon(300);return}
+  if(act.slice(0,2)!=='v-')return;
+  var id=el.getAttribute('data-id');
+  switch(act){
+    case 'v-add':if(vaultLocked())return;ui.modal={kind:'vault',id:null};renderVaultModal();break;
+    case 'v-edit':if(vaultLocked())return;ui.modal={kind:'vault',id:id};renderVaultModal();break;
+    case 'v-pin':if(vaultLocked())return;ui.modal={kind:'pin'};renderVaultModal();break;
+    case 'v-lock':vaultLock();break;
+    case 'v-signin':driveGo();break;
+    case 'v-sync':vaultSync(true);break;
+    case 'v-join':openJoin();break;
+    case 'v-overwrite':
+      if(!vault.pinSet){toast('Hãy đặt PIN riêng trước (bấm thanh đỏ).');break}
+      if(confirm('Bỏ két đang có trên Google Drive và thay bằng két của máy này? Két cũ trên Drive sẽ MẤT. Không thể hoàn tác.')&&confirm('Xác nhận lần cuối: ghi đè két trên Drive?')){lsSet(VUP,'1');vaultSync(true)}
+      break;
+    case 'v-show':var p=document.getElementById('vpass');if(p){var sh=p.type==='password';p.type=sh?'text':'password';el.textContent=sh?'Ẩn':'Hiện'}break;
+    case 'v-gen':var p2=document.getElementById('vpass');if(p2){p2.value=vaultGenPass();p2.type='text';}break;
+    case 'v-copy':
+      var p3=document.getElementById('vpass');if(!p3||!p3.value){toast('Chưa có mật khẩu để chép.');break}
+      (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(p3.value):Promise.reject()).then(function(){toast('Đã chép mật khẩu.')},function(){p3.type='text';p3.select();toast('Hãy chép thủ công (đã hiện mật khẩu).')});break;
+    case 'v-del':
+      if(!ui.modal||!ui.modal.id)break;
+      if(confirm('Xoá mật khẩu này? Không thể hoàn tác.')){vault.data.entries=vault.data.entries.filter(function(x){return x.id!==ui.modal.id});vault.data.deleted[ui.modal.id]=Date.now();vaultSave();closeModal();render();vaultSyncSoon()}
+      break;
+    case 'v-reset':
+      if(confirm('Xoá toàn bộ két mật khẩu trên máy này? Không thể hoàn tác.')&&confirm('Xác nhận lần cuối: xoá hết mật khẩu đã lưu?')){
+        try{localStorage.removeItem(VKEY)}catch(_){}
+        vault.env=null;vault.data=null;vault.key=null;vault.pinSet=false;vault.loaded=false;vault.bad=false;vault.q='';vault.joinEnv=null;lsDel(VSYNCED);lsDel(VUP);vsetSync('idle');render();toast('Đã xoá két.');
+      }break;
+  }
+});
+document.addEventListener('submit',async function(e){
+  var f=e.target;
+  if(f.id==='vunlock'){
+    var ok=await vaultUnlock(f.elements['pin'].value);if(ok){render();vaultSyncSoon(500)}
+  }else if(f.id==='vform'){
+    var site=f.elements['site'].value.trim();if(!site||vaultLocked())return;
+    var rec={site:site.slice(0,120),user:f.elements['user'].value.trim().slice(0,200),pass:f.elements['pass'].value.slice(0,500),note:f.elements['note'].value.trim().slice(0,1000),updatedAt:Date.now()},m=ui.modal;
+    if(m&&m.id){var t=vault.data.entries.filter(function(x){return x.id===m.id})[0];if(t)Object.keys(rec).forEach(function(k){t[k]=rec[k]})}
+    else{rec.id=uid();rec.createdAt=Date.now();vault.data.entries.push(rec)}
+    vaultSave();closeModal();render();toast('Đã lưu.');vaultSyncSoon();
+  }else if(f.id==='vjoin'){
+    try{await vaultJoin(f.elements['pin'].value);closeModal();render();toast('Đã kết nối két từ Drive.');vaultSync(true)}
+    catch(err){toast(err&&err.message==='BADPIN'?'Sai PIN của két trên Drive.':'Không kết nối được két.')}
+  }else if(f.id==='vpin'){
+    var p1=f.elements['p1'].value,p2=f.elements['p2'].value,old=f.elements['old']?f.elements['old'].value:'';
+    if(!vaultValidPin(p1)){toast('PIN phải gồm 6–12 ký tự, chỉ chữ và số.');return}
+    if(p1===DEFAULT_PIN){toast('Hãy chọn PIN khác PIN mặc định.');return}
+    if(p1!==p2){toast('Hai lần nhập PIN chưa giống nhau.');return}
+    var wasSynced=lsGet(VSYNCED)==='1';
+    if(wasSynced){
+      if(!hasToken()){toast('Hãy đăng nhập Google (nút trong thẻ Đồng bộ két) rồi đổi PIN, để không làm lệch két giữa các máy.');return}
+      await vaultSync(false);
+      if(vault.sync.kind!=='ok'){toast('Chưa đồng bộ được két nên chưa đổi PIN (để tránh lệch dữ liệu giữa các máy).');return}
+    }
+    try{await vaultChangePin(old,p1);if(wasSynced)lsSet(VUP,'1');closeModal();render();toast('Đã đặt PIN riêng.');vaultTouch();vaultSyncSoon(300)}
+    catch(err){toast(err&&err.message==='BADPIN'?'PIN hiện tại không đúng.':'Không đổi được PIN. Dữ liệu cũ vẫn giữ nguyên.')}
+  }
+});
+document.addEventListener('input',function(e){
+  var el=e.target;
+  if(el.getAttribute&&el.getAttribute('data-bind')==='vq'&&!vaultLocked()){vault.q=el.value;var l=document.getElementById('vlist');if(l)l.innerHTML=vaultRows()}
+});
+
+/* ---------- đồng bộ két qua Google Drive (tệp riêng vault-share.json, chỉ tải lên khi đã đặt PIN riêng) ---------- */
+var VAULT_FILE='vault-share.json',VSYNCED='seShare.vault.synced',VUP='seShare.vault.up';
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+vault.sync={kind:'idle',msg:'',at:null};vault.joinEnv=null;vault.syncTimer=null;
+function vaultSig(d){return stable({e:d.entries.slice().sort(byId),d:d.deleted})}
+/* gộp hai bản két: mục nào sửa sau cùng thì thắng; đã xoá (dấu xoá mới hơn lần sửa cuối) thì bỏ; kết quả không phụ thuộc thứ tự a/b */
+function mergeVault(a,b){
+  var del={};
+  [a.deleted,b.deleted].forEach(function(m){Object.keys(m).forEach(function(k){del[k]=Math.max(del[k]||0,m[k])})});
+  var map={};
+  [a,b].forEach(function(d){d.entries.forEach(function(e){
+    var x=map[e.id];
+    if(!x||e.updatedAt>x.updatedAt||(e.updatedAt===x.updatedAt&&stable(e)>stable(x)))map[e.id]=e;
+  })});
+  var out=vaultBlank();
+  Object.keys(map).forEach(function(id){var e=map[id];if(del[id]&&del[id]>=e.updatedAt)return;out.entries.push(e)});
+  out.deleted=del;return out;
+}
+function vaultParseRemote(text){
+  var o;try{o=JSON.parse(text)}catch(e){throw new Error('BADREMOTE')}
+  if(!o||o.app!=='smart-expense-vault'||o.v!==1||o.pinSet!==true||typeof o.salt!=='string'||typeof o.iv!=='string'||typeof o.data!=='string')throw new Error('BADREMOTE');
+  var it=Number(o.iter);if(!(it>=100000&&it<=2000000))throw new Error('BADREMOTE');
+  return o;
+}
+function vaultErr(e){
+  var m=e&&e.message;
+  if(m==='BADREMOTE')return 'Tệp két trên Google Drive bị hỏng hoặc không đúng định dạng nên app KHÔNG ghi đè nó. Két trên máy vẫn nguyên vẹn.';
+  if(m==='NOPIN')return 'Hãy đặt PIN riêng trước khi đồng bộ két.';
+  return syncMsg(e);
+}
+function vaultSyncText(){
+  var k=vault.sync.kind;
+  if(!hasToken())return wasOn()?'☁️ Cần chạm “Đăng nhập Google” để tiếp tục đồng bộ két.':'☁️ Chưa đăng nhập Google.';
+  if(k==='busy')return '☁️ Đang đồng bộ két…';
+  if(k==='ok')return '☁️ Đã đồng bộ két lúc '+new Date(vault.sync.at).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
+  if(k==='need-pin')return '⚠️ Hãy đặt PIN riêng (thanh đỏ phía trên) rồi mới đồng bộ két lên Drive.';
+  if(k==='join')return '⚠️ Đã có két trên Google Drive. Bấm “Kết nối két từ Drive” và nhập PIN của két đó.';
+  if(k==='need-unlock')return '🔒 Mở khoá két để đồng bộ.';
+  if(k==='err')return '⚠️ '+vault.sync.msg;
+  return '☁️ Chưa đồng bộ két.';
+}
+function vaultSyncInner(){
+  var h='<h2>☁️ Đồng bộ két (iPhone ↔ máy tính)</h2><p class="note">Dùng chung đăng nhập Google với phần chi tiêu. Két được <b>mã hoá bằng PIN trước khi</b> tải lên vùng riêng của ứng dụng trong Drive (tệp <code>vault-share.json</code>). PIN càng dài, két càng an toàn.</p><p id="vsyncmsg" class="'+(vault.sync.kind==='err'?'err':'note')+'">'+esc(vaultSyncText())+'</p><div class="actions">';
+  if(!hasToken())h+='<button class="btn pri" data-act="v-signin">Đăng nhập Google</button>';
+  else if(vault.sync.kind==='join')h+='<button class="btn pri" data-act="v-join">Kết nối két từ Drive</button><button class="btn dng sm" data-act="v-overwrite">Bỏ két trên Drive, dùng két này</button>';
+  else h+='<button class="btn pri" data-act="v-sync">🔄 Đồng bộ két ngay</button>';
+  return h+'</div>'+(!vault.pinSet?'<p class="note">Cần đặt PIN riêng trước khi tải két lên Drive (PIN mặc định ai cũng biết).</p>':'');
+}
+function vsetSync(kind,msg){
+  vault.sync.kind=kind;vault.sync.msg=msg||'';if(kind==='ok')vault.sync.at=Date.now();
+  var el=document.getElementById('vsynccard');if(el)el.innerHTML=vaultSyncInner();
+}
+async function vaultPush(id){
+  if(!vault.pinSet||!vault.env||vault.env.pinSet!==true)throw new Error('NOPIN');
+  await vaultQ;
+  await drivePut(id,JSON.stringify(vault.env),VAULT_FILE);
+  lsDel(VUP);lsSet(VSYNCED,'1');
+}
+async function vaultSyncRun(manual){
+  if(!hasToken()){vsetSync('idle');return}
+  if(!vault.loaded&&!lsGet(VKEY))return;           /* chưa từng dùng két trên máy này: không tạo két chỉ vì đồng bộ */
+  vsetSync('busy');
+  try{
+    await vaultInit();
+    if(vault.bad)throw new Error('BADREMOTE_LOCAL');
+    if(vaultLocked()){vsetSync('need-unlock');return}
+    var remote=await driveGet(VAULT_FILE),renv=null;
+    if(vaultLocked()){vsetSync('need-unlock');return}
+    if(remote)renv=vaultParseRemote(remote.text);
+    if(!vault.pinSet){
+      if(renv){vault.joinEnv=renv;vsetSync('join');if(manual)openJoin();return}
+      vsetSync('need-pin');return;
+    }
+    var changed=false;
+    if(!renv){await vaultPush(null)}
+    else{
+      var same=renv.salt===b64e(vault.salt)&&Number(renv.iter)===vault.iter;
+      if(!same){
+        if(lsGet(VUP)==='1'){await vaultPush(remote.id)}        /* vừa đổi PIN ở máy này: ghi đè bản cũ trên Drive */
+        else{vault.joinEnv=renv;vsetSync('join');if(manual)openJoin();return}
+      }else{
+        var rdata;
+        try{var pl=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(renv.iv)},vault.key,b64d(renv.data));rdata=vaultClean(JSON.parse(new TextDecoder().decode(pl)))}
+        catch(e){throw new Error('BADREMOTE')}
+        var merged=mergeVault(vault.data,rdata);
+        if(vaultSig(merged)!==vaultSig(vault.data)){vault.data=merged;await vaultSave();changed=true}
+        if(vaultSig(merged)!==vaultSig(rdata))await vaultPush(remote.id);
+        else lsSet(VSYNCED,'1');
+      }
+    }
+    vsetSync('ok');
+    if(changed&&ui.page==='mat-khau'&&!isEditing()&&!ui.modal)render();
+    if(manual)toast(changed?'Đã cập nhật két từ thiết bị khác':'Đã đồng bộ két');
+  }catch(e){
+    if(e&&e.message==='BADREMOTE_LOCAL')vsetSync('err','Két trên máy chưa mở được.');
+    else{vsetSync('err',vaultErr(e));if(manual)toast(vaultErr(e))}
+  }
+}
+var vsq=Promise.resolve();
+function vaultSync(manual){vsq=vsq.then(function(){return vaultSyncRun(manual)}).catch(function(){});return vsq}
+function vaultSyncSoon(ms){if(!hasToken())return;clearTimeout(vault.syncTimer);vault.syncTimer=setTimeout(function(){vaultSync(false)},ms==null?3000:ms)}
+function openJoin(){if(!vault.joinEnv||vaultLocked())return;ui.modal={kind:'vjoin'};renderVaultModal()}
+async function vaultJoin(pin){
+  var env=vault.joinEnv;if(!env)throw new Error('NOJOIN');
+  var salt=b64d(env.salt),iter=Number(env.iter),key=await deriveKey(pin,salt,iter),plain;
+  try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(env.iv)},key,b64d(env.data))}catch(e){throw new Error('BADPIN')}
+  var rdata=vaultClean(JSON.parse(new TextDecoder().decode(plain)));
+  vault.data=mergeVault(vault.data,rdata);vault.key=key;vault.salt=salt;vault.iter=iter;vault.pinSet=true;vault.joinEnv=null;
+  await vaultSave();
+}
+
+/* ---------- sự kiện ---------- */
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var act=el.getAttribute('data-act'),id=el.getAttribute('data-id');
+  if(act==='bg'){if(e.target===el)closeModal();return}
+  switch(act){
+    case 'nav':ui.page=el.getAttribute('data-page');render();window.scrollTo(0,0);break;
+    case 'month-prev':ui.month=shiftMonth(ui.month,-1);ui.year=Number(ui.month.slice(0,4));render();break;
+    case 'month-next':ui.month=shiftMonth(ui.month,1);ui.year=Number(ui.month.slice(0,4));render();break;
+    case 'month-today':ui.month=curMonth();ui.year=Number(ui.month.slice(0,4));render();break;
+    case 'year-prev':ui.year--;render();break;
+    case 'year-next':ui.year++;render();break;
+    case 'add-tx':openTx(null);break;
+    case 'edit-tx':openTx(id);break;
+    case 'close-modal':closeModal();break;
+    case 'set-type':
+      if(ui.modal&&ui.modal.kind==='tx'){var d=readTxForm();d.type=el.getAttribute('data-type');d.cat='';ui.modal.draft=d;renderModal()}break;
+    case 'del-tx':
+      if(ui.modal&&ui.modal.id&&confirm('Xoá giao dịch này?')){db.deleted.tx[ui.modal.id]=Date.now();db.transactions=db.transactions.filter(function(t){return t.id!==ui.modal.id});save();closeModal();render();toast('Đã xoá')}break;
+    case 'suggest-cats':
+      SUGGEST_CHI.forEach(function(n){db.categories.push({id:uid(),name:n,kind:'chi',color:nextColor(),archived:false,updatedAt:Date.now()})});
+      SUGGEST_THU.forEach(function(n){db.categories.push({id:uid(),name:n,kind:'thu',color:nextColor(),archived:false,updatedAt:Date.now()})});
+      save();render();break;
+    case 'edit-cat':ui.modal={kind:'cat',id:id};renderModal();break;
+    case 'toggle-cat':var c1=catById(id);if(c1){c1.archived=!c1.archived;c1.updatedAt=Date.now();save();render()}break;
+    case 'del-cat':
+      var c2=catById(id);if(!c2)break;
+      var n=db.transactions.filter(function(t){return t.categoryId===id}).length;
+      if(n){alert('Danh mục "'+c2.name+'" đã có '+n+' giao dịch nên không thể xoá. Hãy chọn Ẩn để giữ nguyên lịch sử.');break}
+      if(confirm('Xoá danh mục "'+c2.name+'"?')){
+        db.deleted.cat[id]=Date.now();db.categories=db.categories.filter(function(c){return c.id!==id});
+        Object.keys(db.budgets).forEach(function(k){var e=db.budgets[k];if(e.cats[id]!=null){delete e.cats[id];e.stamp.c[id]=Date.now()}});
+        save();render();
+      }break;
+    case 'copy-budget':
+      var prev=db.budgets[shiftMonth(ui.month,-1)];
+      if(!prev||(prev.total==null&&!Object.keys(prev.cats).length)){toast('Tháng trước chưa đặt ngân sách.');break}
+      var cur=db.budgets[ui.month];
+      if(cur&&(cur.total!=null||Object.keys(cur.cats).length)&&!confirm('Tháng này đã có ngân sách. Ghi đè bằng ngân sách tháng trước?'))break;
+      var nowT=Date.now(),ids={},stc={};Object.keys(prev.cats).forEach(function(i){ids[i]=1});if(cur)Object.keys(cur.cats).forEach(function(i){ids[i]=1});Object.keys(ids).forEach(function(i){stc[i]=nowT});
+      db.budgets[ui.month]={total:prev.total,cats:JSON.parse(JSON.stringify(prev.cats)),stamp:{t:nowT,c:stc}};
+      save();render();toast('Đã chép ngân sách từ '+monthLabel(shiftMonth(ui.month,-1)));break;
+    case 'backup-json':backupJson();break;
+    case 'backup-enc':encBackup();break;
+    case 'restore-json':document.getElementById('restorefile').click();break;
+    case 'export-csv':
+      var all=el.getAttribute('data-scope')==='all',list=all?db.transactions:monthTx(ui.month);
+      if(!list.length){toast('Không có giao dịch để xuất.');break}
+      download('chi-tieu-'+(all?'tat-ca':ui.month)+'.csv',toCsv(list),'text/csv;charset=utf-8');break;
+    case 'drive-go':driveGo();break;
+    case 'drive-off':
+      if(confirm('Ngắt kết nối Google Drive trên máy này? Dữ liệu trên máy và trên Drive vẫn giữ nguyên.')){driveOff();render()}break;
+    case 'merge-json':document.getElementById('mergefile').click();break;
+    case 'undo-last':
+      var rawp=null;try{rawp=localStorage.getItem(KEY_PREV)}catch(_){}
+      if(!rawp){toast('Không có bản để hoàn tác.');break}
+      if(!confirm('Hoàn tác về dữ liệu trước lần gộp/khôi phục gần nhất? Thay đổi sau đó sẽ mất.'))break;
+      try{var pd=sanitize(JSON.parse(rawp));delete pd.skipped;db=pd;localStorage.removeItem(KEY_PREV);save();applyTheme();render();toast('Đã hoàn tác')}catch(err){toast('Không hoàn tác được.')}
+      break;
+    case 'export-xlsx':
+      var allx=el.getAttribute('data-scope')==='all';
+      if(!(allx?db.transactions:monthTx(ui.month)).length){toast('Không có giao dịch để xuất.');break}
+      try{download('chi-tieu-'+(allx?'tat-ca':ui.month)+'.xlsx',buildXlsx(allx?'all':'month'),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}catch(err){toast('Không tạo được tệp Excel: '+err.message)}
+      break;
+    case 'reset-all':
+      if(confirm('Xoá TOÀN BỘ dữ liệu trên máy này? Không thể hoàn tác.'+(wasOn()?' (Dữ liệu trên Google Drive vẫn còn và sẽ được kéo về ở lần đồng bộ sau.)':''))&&confirm('Xác nhận lần cuối: xoá tất cả giao dịch, danh mục, ngân sách?')){
+        try{localStorage.setItem(KEY_PREV,JSON.stringify(db))}catch(_){}
+        db=blank();save();applyTheme();render();toast('Đã xoá dữ liệu');
+      }break;
+  }
+});
+document.addEventListener('input',function(e){
+  var el=e.target;
+  if(el.classList&&el.classList.contains('money-in')){
+    var v=parseMoney(el.value);el.value=v==null?'':fmt(v);
+  }
+  if(el.getAttribute('data-bind')==='q'){ui.q=el.value;var l=document.getElementById('txlist');if(l)l.innerHTML=txListHtml()}
+});
+document.addEventListener('change',function(e){
+  var el=e.target,b=el.getAttribute&&el.getAttribute('data-bind');
+  if(el.id==='restorefile'||el.id==='mergefile'){
+    var f=el.files&&el.files[0];if(!f)return;var merging=el.id==='mergefile';
+    var r=new FileReader();r.onload=async function(){var t=await backupTextFrom(String(r.result));if(t==null)return;if(merging)mergeFrom(t);else restoreFrom(t)};r.readAsText(f);el.value='';return;
+  }
+  if(el.id==='f-cat'){var row=document.getElementById('newcatrow');if(row)row.classList.toggle('hidden',el.value!=='__new__');return}
+  if(!b)return;
+  switch(b){
+    case 'msel':ui.month=ui.month.slice(0,4)+'-'+pad(Number(el.value));render();break;
+    case 'ysel':ui.month=el.value+'-'+ui.month.slice(5);ui.year=Number(el.value);render();break;
+    case 'scope':ui.scope=el.value;render();break;
+    case 'ftype':ui.fType=el.value;render();break;
+    case 'fcat':ui.fCat=el.value;render();break;
+    case 'sort':ui.sort=el.value;render();break;
+    case 'theme':db.settings.theme=el.value;save();applyTheme();break;
+    case 'bud-total':
+    case 'bud-cat':
+      var v=parseMoney(el.value),m=ui.month;
+      if(!db.budgets[m])db.budgets[m]={total:null,cats:{},stamp:{t:0,c:{}}};
+      if(b==='bud-total'){db.budgets[m].total=v;db.budgets[m].stamp.t=Date.now()}
+      else{var id=el.getAttribute('data-cat');if(v==null)delete db.budgets[m].cats[id];else db.budgets[m].cats[id]=v;db.budgets[m].stamp.c[id]=Date.now()}
+      save();updateBudgetViews();break;
+  }
+});
+document.addEventListener('submit',function(e){
+  e.preventDefault();var f=e.target;
+  if(f.id==='txform')submitTx();
+  else if(f.id==='catform'){
+    var nm=f.elements['name'].value.trim(),kind=f.elements['kind'].value;if(!nm)return;
+    if(db.categories.some(function(c){return c.kind===kind&&c.name.toLowerCase()===nm.toLowerCase()})){toast('Danh mục này đã có.');return}
+    db.categories.push({id:uid(),name:nm.slice(0,60),kind:kind,color:f.elements['color'].value,archived:false,updatedAt:Date.now()});
+    save();render();toast('Đã thêm danh mục');
+  }else if(f.id==='catedit'){
+    var c=catById(ui.modal.id),n2=f.elements['name'].value.trim();
+    if(c&&n2){
+      if(db.categories.some(function(x){return x.id!==c.id&&x.kind===c.kind&&x.name.toLowerCase()===n2.toLowerCase()})){toast('Tên này đã có.');return}
+      c.name=n2.slice(0,60);c.color=f.elements['color'].value;c.updatedAt=Date.now();save();closeModal();render();
+    }
+  }
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ui.modal)closeModal()});
+
+/* ---------- khởi động ---------- */
+applyTheme();render();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+loadGsi();
+if(hasToken())setTimeout(function(){syncNow(false)},800);
+window.addEventListener('online',function(){if(hasToken())syncNow(false)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&hasToken()&&(!syncState.at||Date.now()-syncState.at>30000))syncNow(false)});
+window.SE={driveGo:driveGo,driveOff:driveOff,hasToken:hasToken,wasOn:wasOn,encBackup:encBackup,backupTextFrom:backupTextFrom,plainOf:plainOf,syncNow:syncNow,scheduleSync:scheduleSync,encryptDb:encryptDb,decryptDb:decryptDb,syncState:syncState,syncMsg:syncMsg,dataSig:dataSig,mergeDb:mergeDb,buildXlsx:buildXlsx,mergeFrom:mergeFrom,status:status,totals:totals,budgetOf:budgetOf,sanitize:sanitize,toCsv:toCsv,shiftMonth:shiftMonth,validDate:validDate,monthAgg:monthAgg,fmt:fmt,
+  get db(){return db},set db(v){db=v},ui:ui,render:render,filteredTx:filteredTx,KEY:KEY};
+</script>
+</body>
+</html>
